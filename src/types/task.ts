@@ -21,7 +21,14 @@ export interface SubmitEvaluationRequestParams {
    * resolve identity for the recovered signer, which must equal `intent.from`, and skip identity data without it.
    */
   intentSignature?: Hex
+  /**
+   * @deprecated Not sent. Every task uses protocol quorum 0. The gateway refuses a request that names another quorum.
+   */
   quorumNumber?: Hex
+  /**
+   * @deprecated Not sent. Every task is attested by 67% of the quorum's stake, a protocol constant. The gateway refuses
+   * a request that asks for a higher threshold.
+   */
   quorumThresholdPercentage?: number
   /** One per policy, positionally aligned. Pure-Rego policies still need a slot — pass `'0x'`. */
   wasmArgs: Hex[]
@@ -163,8 +170,6 @@ export interface Task {
   /** Frozen at admission. Order and repeats are significant. */
   policies: PolicySpec[]
   wasmArgs: Hex[]
-  quorumNumbers: Hex
-  quorumThresholdPercentage: number
   taskCreatedBlock: number
   taskId: Hex
 }

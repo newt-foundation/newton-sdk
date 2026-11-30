@@ -423,7 +423,7 @@ Submits a policy evaluation task to the Newton network via the gateway.
 
 | Flag | Required | Description |
 | --- | --- | --- |
-| `--task-json` | Yes | Path to the task JSON file: `intent` and `policyClient` (required), plus optional `intentSignature`, `quorumNumber`, `quorumThresholdPercentage`, `wasmArgs` (array of hex strings, one per policy in the client's set) and `timeout` |
+| `--task-json` | Yes | Path to the task JSON file: `intent` and `policyClient` (required), plus optional `intentSignature`, `wasmArgs` (array of hex strings, one per policy in the client's set) and `timeout` |
 | `--api-key` | Yes | API key for gateway authentication |
 | `--gateway-url` | No | Gateway RPC URL (falls back to `GATEWAY_URL`, then the config's `gateway_url`, then the chain's gateway) |
 

@@ -265,8 +265,8 @@ Creates a task and waits synchronously for the BLS aggregation result. Use this 
 | `policy_client` | `Address` | Yes | Policy client contract address |
 | `intent` | `TaskIntent` | Yes | Transaction intent to evaluate |
 | `intent_signature` | `Data` | No | Hex-encoded EIP-712 signature of the exact intent. Optional in the base schema, but required by policies and identity flows that consume `input.intent_signature` |
-| `quorum_number` | `Data` | No | Quorum numbers (hex bytes, e.g., `"00"` for quorum 0) |
-| `quorum_threshold_percentage` | `Number` | No | BLS aggregation threshold (0-100) |
+| `quorum_number` | `Data` | No | Deprecated. Every task uses protocol quorum 0. `"00"` is accepted and ignored; any other value fails with `InvalidRequest` |
+| `quorum_threshold_percentage` | `Number` | No | Deprecated. Every task is attested by 67% of the quorum's stake. A value of 67 or less is accepted and ignored; a higher value fails with `InvalidRequest` |
 | `wasm_args` | `Array<Data>` | Yes | One entry per policy, in set order; `"0x"` for pure-Rego |
 | `timeout` | `Number` | No | Accepted but not applied. The gateway ends any HTTP request that runs past its server request timeout (30 seconds in the default configuration) with an empty HTTP 408 |
 | `proof_cid` | `String` | No | Unsupported. Any value fails the request with `{"InvalidRequest":"proof_cid is unsupported; zkTLS proof verification is unavailable"}` |
@@ -389,11 +389,9 @@ To look the task up later, including its evaluation result, operator errors, and
         { "policy": "0x...", "config": { "policyParams": "0x7b7d", "expireAfter": 25 } }
       ],
       "taskCreatedBlock": 12345678,
-      "quorumThresholdPercentage": 67,
       "intent": { },
       "intentSignature": "0x...",
-      "wasmArgs": ["0x", "0x"],
-      "quorumNumbers": "0x00"
+      "wasmArgs": ["0x", "0x"]
     },
     "task_response": {
       "task_id": "0x1234...",
@@ -455,8 +453,8 @@ Submits a task asynchronously and returns immediately with a WebSocket subscript
 | `policy_client` | `Address` | Yes | Policy client contract address |
 | `intent` | `TaskIntent` | Yes | Transaction intent to evaluate |
 | `intent_signature` | `Data` | No | Hex-encoded EIP-712 signature of the exact intent. Required by policies and identity flows that consume `input.intent_signature` |
-| `quorum_number` | `Data` | No | Quorum numbers (hex bytes) |
-| `quorum_threshold_percentage` | `Number` | No | BLS aggregation threshold (0-100) |
+| `quorum_number` | `Data` | No | Deprecated. Every task uses protocol quorum 0. `"00"` is accepted and ignored; any other value fails with `InvalidRequest` |
+| `quorum_threshold_percentage` | `Number` | No | Deprecated. Every task is attested by 67% of the quorum's stake. A value of 67 or less is accepted and ignored; a higher value fails with `InvalidRequest` |
 | `wasm_args` | `Array<Data>` | Yes | One entry per policy, in set order; `"0x"` for pure-Rego |
 | `proof_cid` | `String` | No | Unsupported. Any value fails the request with `{"InvalidRequest":"proof_cid is unsupported; zkTLS proof verification is unavailable"}` |
 

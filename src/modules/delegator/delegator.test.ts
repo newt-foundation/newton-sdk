@@ -412,8 +412,6 @@ describe('createDelegatorClient', () => {
         intent: wireIntent,
         intentSignature: '0x0a',
         wasmArgs: ['0x'],
-        quorumNumbers: '0x00',
-        quorumThresholdPercentage: 40,
         taskCreatedBlock: 100,
         initializationTimestamp: '0x65f1c2a0',
       },

@@ -100,7 +100,7 @@ The verifier validates certificates by:
 5. Performing a BLS pairing check
 6. Returning the signed stake for each stake type
 
-`verifyCertificate` applies no quorum threshold. The `DestinationTaskResponseHandler` checks that `messageHash` matches the task response (`CertificateMessageHashMismatch` otherwise) and that the signed stake meets the task's `quorumThresholdPercentage` (`InsufficientQuorumStake` otherwise).
+`verifyCertificate` applies no quorum threshold. The `DestinationTaskResponseHandler` checks that `messageHash` matches the task response (`CertificateMessageHashMismatch` otherwise), that the operator set's total weight is above zero (`ZeroTotalWeight` otherwise), that the certificate's signer key is not the zero point (`ZeroSignerKey` otherwise), and that the signed stake is at least 67% of the total, a protocol constant (`InsufficientQuorumStake` otherwise).
 
 ## Cross-Chain Challenge Flow
 

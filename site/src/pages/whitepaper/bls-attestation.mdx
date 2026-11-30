@@ -58,7 +58,7 @@ flowchart TD
 
 1. **Individual verification.** Each operator's BLS signature is verified against their registered public key before being accepted for aggregation. This prevents rogue key attacks where a malicious operator submits a crafted signature.
 
-2. **Quorum check.** The aggregator computes the total stake of signing operators and compares it against the per-task quorum threshold percentage (0-100). The quorum check is: `signed_stake >= total_stake * quorum_threshold / 100`. The aggregator returns early once quorum is met to minimize latency.
+2. **Quorum check.** The aggregator computes the total stake of signing operators and compares it against the quorum threshold, a protocol constant of 67% that no task can change. The quorum check is: `signed_stake * 100 >= total_stake * 67`, and the contracts apply the same check onchain. The aggregator returns early once quorum is met to minimize latency.
 
 3. **Signature aggregation.** Once quorum is reached, the BLS aggregation layer produces the aggregate signature along with non-signer stakes and signature data needed for onchain verification.
 

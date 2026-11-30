@@ -266,11 +266,6 @@ export const NewtonProverTaskManagerAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -345,11 +340,6 @@ export const NewtonProverTaskManagerAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -520,11 +510,6 @@ export const NewtonProverTaskManagerAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -599,11 +584,6 @@ export const NewtonProverTaskManagerAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -923,11 +903,6 @@ export const NewtonProverTaskManagerAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -1002,11 +977,6 @@ export const NewtonProverTaskManagerAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -1507,11 +1477,6 @@ export const NewtonProverTaskManagerAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -1586,11 +1551,6 @@ export const NewtonProverTaskManagerAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -1842,11 +1802,6 @@ export const NewtonProverTaskManagerAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -1921,11 +1876,6 @@ export const NewtonProverTaskManagerAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -2163,11 +2113,6 @@ export const NewtonProverTaskManagerAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -2242,11 +2187,6 @@ export const NewtonProverTaskManagerAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -2769,11 +2709,6 @@ export const NewtonProverTaskManagerAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -2848,11 +2783,6 @@ export const NewtonProverTaskManagerAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -3151,11 +3081,6 @@ export const NewtonProverTaskManagerAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -3230,11 +3155,6 @@ export const NewtonProverTaskManagerAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -3420,11 +3340,6 @@ export const NewtonProverTaskManagerAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -3499,11 +3414,6 @@ export const NewtonProverTaskManagerAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -4104,11 +4014,6 @@ export const AttestationValidatorAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -4183,11 +4088,6 @@ export const AttestationValidatorAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -4312,11 +4212,6 @@ export const AttestationValidatorAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -4391,11 +4286,6 @@ export const AttestationValidatorAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -4571,11 +4461,6 @@ export const AttestationValidatorAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -4650,11 +4535,6 @@ export const AttestationValidatorAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -5217,11 +5097,6 @@ export const AttestationValidatorAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -5296,11 +5171,6 @@ export const AttestationValidatorAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -5814,11 +5684,6 @@ export const AttestationValidatorAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -5893,11 +5758,6 @@ export const AttestationValidatorAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -6074,11 +5934,6 @@ export const AttestationValidatorAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -6153,11 +6008,6 @@ export const AttestationValidatorAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",
@@ -6354,11 +6204,6 @@ export const AttestationValidatorAbi = [
             "internalType": "uint32"
           },
           {
-            "name": "quorumThresholdPercentage",
-            "type": "uint32",
-            "internalType": "uint32"
-          },
-          {
             "name": "intent",
             "type": "tuple",
             "internalType": "struct NewtonMessage.Intent",
@@ -6433,11 +6278,6 @@ export const AttestationValidatorAbi = [
             "name": "wasmArgs",
             "type": "bytes[]",
             "internalType": "bytes[]"
-          },
-          {
-            "name": "quorumNumbers",
-            "type": "bytes",
-            "internalType": "bytes"
           },
           {
             "name": "initializationTimestamp",

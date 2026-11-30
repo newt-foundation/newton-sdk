@@ -58,8 +58,6 @@ export interface CreateTaskRequest {
   policyClient: Address;
   intent: TaskIntent;
   intentSignature?: string;
-  quorumNumber?: string;
-  quorumThresholdPercentage?: number;
   /** One hex entry per policy in the client's policy set, `"0x"` for a pure-Rego policy. */
   wasmArgs?: HexBytes[];
   timeout?: number;
@@ -106,8 +104,6 @@ export interface SendTaskRequest {
   policyClient: Address;
   intent: TaskIntent;
   intentSignature?: string;
-  quorumNumber?: string;
-  quorumThresholdPercentage?: number;
   /** One hex entry per policy in the client's policy set, `"0x"` for a pure-Rego policy. */
   wasmArgs?: HexBytes[];
   timeout?: number;

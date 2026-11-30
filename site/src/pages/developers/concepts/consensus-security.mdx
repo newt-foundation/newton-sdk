@@ -85,8 +85,8 @@ Values outside the tolerance fail the task with a gateway error. Operators are n
 | `prepare_timeout_ms` | 30000 | Prepare phase timeout in milliseconds |
 | `evaluate_timeout_ms` | 15000 | Commit phase timeout in milliseconds |
 | `consensus_tolerance_pct` | 10 | Tolerance percentage for median consensus (integer) |
-| `quorum_threshold_percentage` | 67 | Minimum percentage of operator stake that must sign, sized for Byzantine fault tolerance. A request that asks for less is raised to this minimum |
-| `quorum_number` | `"00"` | Quorum numbers to use (hex bytes) |
+
+The quorum and its threshold are protocol constants, not configuration: every task uses quorum 0, and at least 67% of that quorum's stake must sign, sized for Byzantine fault tolerance. The contracts enforce the same constants when they verify a certificate, on source and destination chains. A task request cannot change either value.
 
 ## BLS Signature Aggregation
 

@@ -138,8 +138,6 @@ describe('avs gateway calls', () => {
       'intent_signature',
       'policy_client',
       'proof_cid',
-      'quorum_number',
-      'quorum_threshold_percentage',
       'timeout',
       'wasm_args',
     ])
@@ -184,8 +182,6 @@ describe('avs gateway calls', () => {
       'intent_signature',
       'policy_client',
       'proof_cid',
-      'quorum_number',
-      'quorum_threshold_percentage',
       'timeout',
       'wasm_args',
     ])
