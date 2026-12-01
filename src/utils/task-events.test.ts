@@ -5,6 +5,7 @@ import { getTaskEventsUrl, openTaskEventsWebSocket, subscribeToTask } from './ta
 class FakeWebSocket {
   static instances: FakeWebSocket[] = []
   static upgrades = true
+  readonly OPEN = 1
   readyState = 1
   sent: string[] = []
   constructor(
