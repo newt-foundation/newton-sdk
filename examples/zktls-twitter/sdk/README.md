@@ -2,6 +2,10 @@
 
 Example-scoped TypeScript helpers for the Newton Protocol Twitter/X zkTLS tutorial.
 
+> **Pinned to API-key gateways:** these helpers authenticate with an API key, which
+> gateways that take signed `X-Newton-Auth` requests refuse. Against those, use
+> `@newton-xyz/sdk` 1.5 for gateway calls and task tracking.
+
 > **Production SDK boundary:** this package lives under `examples/` and is a
 > reference implementation for the Twitter/X zkTLS flow. Production integrations
 > should use `@newton-xyz/sdk` for gateway RPC, task submission,

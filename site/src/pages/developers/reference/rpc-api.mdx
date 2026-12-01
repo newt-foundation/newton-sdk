@@ -86,7 +86,7 @@ The header is unpadded base64url of this JSON, at most 16 KiB encoded. Unknown f
 
 The EIP-712 domain is `{ name: "Newton Gateway", version: "1", chainId }`, where `chainId` is the request's `chain_id`, `chainId` or `intent.chainId` param, or, when the request names no chain, the source chain of its network: `1` on mainnet, `11155111` on testnet. The types are `NewtonRequest(string method,bytes32 bodyHash,address signer,uint64 timestamp,bytes32 sessionHash)` and `SessionKey(address grantor,address sessionKey,uint64 expiresAt)`. `session` is present only when a session key signs; `sessionHash` is then the grant's digest, signed by the grantor under the domain without a chain.
 
-The gateway refuses a request whose `timestamp` (unix milliseconds) is more than 120 seconds old or 30 seconds ahead, whose `bodyHash` or `method` do not match the body, or whose session grant has expired or runs longer than 7 days. Every refusal is an `AuthenticationFailed` error whose message starts with a stable code: `missing_header`, `malformed_header`, `header_too_large`, `malformed_signature`, `stale_timestamp`, `future_timestamp`, `body_hash_mismatch`, `method_mismatch`, `session_hash_mismatch`, `session_expired`, `session_too_long`, `session_key_mismatch`, `grant_signature_invalid`, `signature_invalid` (HTTP 401), `verifier_unavailable` (503, retry) or `client_rate_exceeded` (429). For example, `{"AuthenticationFailed":"missing_header: missing X-Newton-Auth header"}`.
+The gateway refuses a request whose `timestamp` (unix milliseconds) is more than 120 seconds old or 30 seconds ahead, whose `bodyHash` or `method` do not match the body, or whose session grant has expired or runs longer than 7 days. Every refusal is an `AuthenticationFailed` error whose `reason` is a stable code: `missing_header`, `malformed_header`, `header_too_large`, `malformed_signature`, `stale_timestamp`, `future_timestamp`, `body_hash_mismatch`, `method_mismatch`, `session_hash_mismatch`, `session_expired`, `session_too_long`, `session_key_mismatch`, `grant_signature_invalid`, `signature_invalid` (HTTP 401), `verifier_unavailable` (503, retry) or `client_rate_exceeded` (429). For example, `{"AuthenticationFailed":{"reason":"missing_header","message":"missing X-Newton-Auth header"}}`. The SDK puts that object in `GatewayError.data`, so branch on `data.reason`.
 
 Any signed request may call a method that checks no ownership. `@newton-xyz/sdk` 1.5 and later, and `newton-cli`, sign every request.
 
@@ -570,7 +570,7 @@ Each update carries a `TaskUpdateEvent` in `result`. Every event is `status_upda
 If evaluation or aggregation fails, the last update has `data.status` set to `failed` and the reason in `data.error`. After a successful task is submitted onchain, the same topic receives the submission outcome. See [Failure Notifications](#failure-notifications).
 
 :::note
-The gateway delivers updates only to subscriptions that exist when it publishes them. It does not replay earlier updates. To receive every update for tasks you submit, subscribe to `newton.task.*` before you call `newt_sendTask`. That wildcard receives updates for every task the same address submitted.
+The gateway keeps each task's updates for 60 seconds and replays them to a later subscriber of that topic, so subscribing right after `newt_sendTask` returns misses nothing; the SDK does this. To receive updates for every task the same address submits, subscribe to `newton.task.*`.
 :::
 
 ---
@@ -1206,7 +1206,7 @@ A variant that carries a value is an object with one key, the variant name. A va
 
 | Variant | HTTP status | Value |
 |---|---|---|
-| `AuthenticationFailed` | 401 | Message led by an [authentication code](#authentication), for example `stale_timestamp: request timestamp too old` |
+| `AuthenticationFailed` | 401 | Object with an [authentication code](#authentication) as `reason` and a `message`, for example `{"reason":"stale_timestamp","message":"request timestamp too old"}` |
 | `AuthorizationFailed` | 403 | Message, for example `policy client is not owned by the caller` |
 | `InvalidRequest` | 400 | Message, for example `Unknown Newton RPC method: newt_foo` |
 | `RateLimitExceeded` | 429 | None |
@@ -1226,9 +1226,9 @@ A variant that carries a value is an object with one key, the variant name. A va
 
 | Error | Cause | Resolution |
 |---|---|---|
-| `{"AuthenticationFailed":"missing_header: missing X-Newton-Auth header"}` | The request is not signed | Sign it; see [Authentication](#authentication) |
-| `{"AuthenticationFailed":"stale_timestamp: request timestamp too old"}` | The signature is more than 120 seconds old | Sign each request just before sending it |
-| `{"AuthenticationFailed":"signature_invalid: request signature invalid"}` | The signature does not verify for the signed body, method and chain | Sign the exact body you send, under the chain the params name |
+| `{"AuthenticationFailed":{"reason":"missing_header","message":"missing X-Newton-Auth header"}}` | The request is not signed | Sign it; see [Authentication](#authentication) |
+| `{"AuthenticationFailed":{"reason":"stale_timestamp","message":"request timestamp too old"}}` | The signature is more than 120 seconds old | Sign each request just before sending it |
+| `{"AuthenticationFailed":{"reason":"signature_invalid","message":"request signature invalid"}}` | The signature does not verify for the signed body, method and chain | Sign the exact body you send, under the chain the params name |
 | `{"AuthorizationFailed":"policy client is not owned by the caller"}` | The signing address is not the policy client's `getOwner()` | Sign with the owner's wallet |
 | `{"InvalidRequest":"Unknown Newton RPC method: <method>"}` | Invalid method name | Check the method spelling |
 | `{"InvalidRequest":"Invalid request format: <details>"}` | `params` do not match the method's request shape | Review the parameter names and types |

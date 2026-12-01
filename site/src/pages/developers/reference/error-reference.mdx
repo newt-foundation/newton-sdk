@@ -31,9 +31,9 @@ A task that fails evaluation is not a gateway error. `newt_createTask` returns H
 |---|---|---|
 | `{"InvalidRequest":"Unknown Newton RPC method: <method>"}` | Typo in method name | Verify method spelling against [RPC API](/developers/reference/rpc-api) |
 | `{"InvalidRequest":"Invalid request format: <details>"}` | Malformed request parameters | Review parameter types and required fields |
-| `{"AuthenticationFailed":"missing_header: missing X-Newton-Auth header"}` | The request is not signed | Sign it; see [Authentication](/developers/overview/authentication) |
-| `{"AuthenticationFailed":"stale_timestamp: request timestamp too old"}` | The signature is more than 120 seconds old, or the clock is off | Sign each request just before sending it |
-| `{"AuthenticationFailed":"signature_invalid: request signature invalid"}` | The signature does not verify for the body, method and chain | Sign the exact body you send. [Authentication](/developers/reference/rpc-api#authentication) lists every code |
+| `{"AuthenticationFailed":{"reason":"missing_header","message":"missing X-Newton-Auth header"}}` | The request is not signed | Sign it; see [Authentication](/developers/overview/authentication) |
+| `{"AuthenticationFailed":{"reason":"stale_timestamp","message":"request timestamp too old"}}` | The signature is more than 120 seconds old, or the clock is off | Sign each request just before sending it |
+| `{"AuthenticationFailed":{"reason":"signature_invalid","message":"request signature invalid"}}` | The signature does not verify for the body, method and chain | Sign the exact body you send. [Authentication](/developers/reference/rpc-api#authentication) lists every code |
 | `{"AuthorizationFailed":"policy client is not owned by the caller"}` | The signing address is not the policy client's onchain `getOwner()` | Sign with the owner's wallet |
 | `{"InvalidRequest":"wasm_args count (<n>) must match the policy set (<m>); one entry per policy, empty for pure-Rego"}` | `wasm_args` length differs from the policy client's policy set | Send one entry per policy, in set order |
 | `{"InvalidRequest":"proof_cid is unsupported; zkTLS proof verification is unavailable"}` | The request has a `proof_cid` | Remove `proof_cid` |

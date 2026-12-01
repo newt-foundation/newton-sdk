@@ -23,7 +23,7 @@ Newton currently supports **Ethereum Sepolia** (`11155111`) as both a source and
 :::
 
 :::details[Do I need an API key?]
-Not for the gateway. `@newton-xyz/sdk` 1.5 and `newton-cli` sign every gateway call with your wallet, and the gateway checks the signing address; see [Authentication](/developers/overview/authentication). Stay on SDK 1.4 until the gateway for your environment accepts signatures. The [Explorer API](/developers/reference/explorer-api) still takes a key from the [dashboard](https://dashboard.newton.xyz/).
+Not for the gateway. `@newton-xyz/sdk` 1.5 and `newton-cli` sign every gateway call with your wallet, and the gateway checks the signing address; see [Authentication](/developers/overview/authentication). Stay on SDK 1.4 until the gateway for your environment accepts signatures. The [Explorer API](/developers/reference/explorer-api) is public and takes no key.
 :::
 
 :::details[What programming languages can I use for data oracles?]
@@ -89,7 +89,7 @@ A **Policy** is a reusable Rego program that defines evaluation logic (e.g., "bl
 :::
 
 :::details[AuthenticationFailed or AuthorizationFailed]
-**Cause:** `AuthenticationFailed` (HTTP 401) means the signature did not verify. Its message starts with a code, for example `{"AuthenticationFailed":"stale_timestamp: request timestamp too old"}`. `AuthorizationFailed` (HTTP 403) means it verified but the signer may not call the method, for example `{"AuthorizationFailed":"policy client is not owned by the caller"}`.
+**Cause:** `AuthenticationFailed` (HTTP 401) means the signature did not verify. Its `reason` is a code, for example `{"AuthenticationFailed":{"reason":"stale_timestamp","message":"request timestamp too old"}}`; with the SDK, branch on `GatewayError.data.reason`. `AuthorizationFailed` (HTTP 403) means it verified but the signer may not call the method, for example `{"AuthorizationFailed":"policy client is not owned by the caller"}`.
 
 **Fix:**
 - `missing_header`: sign the request; SDK 1.4 and earlier send only an API key

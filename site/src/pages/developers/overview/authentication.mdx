@@ -31,7 +31,7 @@ import { newtonWalletClientActions } from '@newton-xyz/sdk'
 const newton = walletClient.extend(newtonWalletClientActions())
 ```
 
-A browser wallet prompts once per call. To sign without prompts, create a session: the wallet signs one grant for an ephemeral key, which then signs the calls.
+A browser wallet prompts once per call. To sign without prompts, create a session: the wallet signs one grant for an ephemeral key, which then signs the calls. On a destination chain (Base, Base Sepolia, Robinhood Chain or Arc), calls sign under the source chain, which MetaMask and Coinbase Wallet refuse while connected elsewhere; use a session there.
 
 ```ts
 import { createNewtonSession, newtonWalletClientActions } from '@newton-xyz/sdk'
