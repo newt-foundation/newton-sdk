@@ -16,8 +16,9 @@ export class SDKError extends Error {
   constructor(
     public code: SDKErrorCode,
     public rawMessage: string,
+    options?: ErrorOptions,
   ) {
-    super(`SDK Error: [${code}] ${rawMessage}`)
+    super(`SDK Error: [${code}] ${rawMessage}`, options)
     Object.setPrototypeOf(this, SDKError.prototype)
   }
 }

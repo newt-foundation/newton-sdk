@@ -86,7 +86,9 @@ export class AvsHttpService {
       session,
     }).catch(error => {
       if (error instanceof SDKError) throw error
-      throw new SDKError(SDKErrorCode.SigningFailed, `cannot sign ${method}: ${error?.message ?? error}`)
+      throw new SDKError(SDKErrorCode.SigningFailed, `cannot sign ${method}: ${error?.message ?? error}`, {
+        cause: error,
+      })
     })
     const response = await fetch(this.baseUrl, {
       method: 'POST',
