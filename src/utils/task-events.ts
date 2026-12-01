@@ -45,5 +45,9 @@ export async function openTaskEventsWebSocket(wsUrl: string, ticket: string): Pr
 
 /** Subscribes an open task-event stream to a task, by the bare lowercase hex `subscription_topic` of newt_sendTask. */
 export function subscribeToTask(ws: WebSocket, subscriptionTopic: string): void {
+  // a send on a closing socket is dropped silently, leaving the caller waiting on a dead stream
+  if (ws.readyState !== WebSocket.OPEN) {
+    throw new GatewayError('ws', 0, 'ws_closed', `cannot subscribe to ${subscriptionTopic}: the stream closed`)
+  }
   ws.send(JSON.stringify({ type: 'subscribe', id: 'sub-1', method: subscriptionTopic, params: null }))
 }

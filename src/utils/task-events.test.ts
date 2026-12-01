@@ -5,6 +5,7 @@ import { getTaskEventsUrl, openTaskEventsWebSocket, subscribeToTask } from './ta
 class FakeWebSocket {
   static instances: FakeWebSocket[] = []
   static upgrades = true
+  readyState = 1
   sent: string[] = []
   constructor(
     public url: string,
@@ -83,5 +84,13 @@ describe('subscribeToTask', () => {
     subscribeToTask(ws as unknown as WebSocket, 'deadbeef')
 
     expect(JSON.parse(ws.sent[0])).toEqual({ type: 'subscribe', id: 'sub-1', method: 'deadbeef', params: null })
+  })
+
+  it('throws on a socket that already closed', () => {
+    const ws = new FakeWebSocket('wss://gateway.example.com/ws', [])
+    ws.readyState = 3
+
+    expect(() => subscribeToTask(ws as unknown as WebSocket, 'deadbeef')).toThrow(GatewayError)
+    expect(ws.sent).toEqual([])
   })
 })

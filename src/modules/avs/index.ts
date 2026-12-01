@@ -372,13 +372,9 @@ async function submitIntentAndSubscribe(
   const wsUrl = getTaskEventsUrl(avsHttpService.baseUrl)
   // the stream opens before newt_sendTask, so a refused ticket cannot leave a task with no subscription, and no
   // wallet prompt falls between minting the ticket and spending it
-  const { result } = await avsHttpService.Post(GATEWAY_METHODS.createWsTicket, {}, auth)
-  const ws = await openTaskEventsWebSocket(wsUrl, result?.ticket ?? '')
-
-  const sanitiziedIntent = sanitizeIntentForRequest(args.intent)
   const requestBody = {
     policy_client: args.policyClient,
-    intent: sanitiziedIntent,
+    intent: sanitizeIntentForRequest(args.intent),
     intent_signature: args.intentSignature ? removeHexPrefix(args.intentSignature) : null,
     quorum_number: args.quorumNumber ? removeHexPrefix(args.quorumNumber) : null,
     quorum_threshold_percentage: args.quorumThresholdPercentage ?? null,
@@ -386,6 +382,8 @@ async function submitIntentAndSubscribe(
     timeout: args.timeout,
     proof_cid: args.proofCid ?? null,
   }
+  const { result } = await avsHttpService.Post(GATEWAY_METHODS.createWsTicket, {}, auth)
+  const ws = await openTaskEventsWebSocket(wsUrl, result?.ticket ?? '')
 
   const submitIntentResult: SubmitIntentResult = await avsHttpService
     .Post(GATEWAY_METHODS.sendTask, requestBody, auth)
