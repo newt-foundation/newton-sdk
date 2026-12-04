@@ -1,3 +1,15 @@
+# v1.5.0 (Fri Dec 04 2026)
+
+#### 🚀 Enhancement
+
+- NEWT-3232: Sign with X-Newton-Auth [#214](https://github.com/newt-foundation/newton-sdk/pull/214) ([@wesl-ee](https://github.com/wesl-ee))
+
+#### Authors: 1
+
+- wesl-ee ([@wesl-ee](https://github.com/wesl-ee))
+
+---
+
 # v1.4.2 (Fri Nov 27 2026)
 
 #### 🐛 Bug Fix
