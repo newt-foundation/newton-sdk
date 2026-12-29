@@ -66,9 +66,10 @@ Below the summary, the page has these sections:
 | Chain of custody        | The steps the task went through. |
 | Intent                  | The transaction the policies evaluated: sender, target, chain, function, value, and calldata. |
 | Attestation             | The operators' response and its aggregate BLS signature. |
+| Operator set            | The operators that signed. Shown only when they are on record. |
 | Policies                | Each policy in the task's set, with its entrypoint and `expireAfter`. |
 | Policy source           | The Rego code of each policy. |
-| Verify independently    | A command that re-runs the check. |
+| Verify independently    | A `newton-cli` command that shows the policy client's registration onchain. It does not re-run the evaluation. |
 
 The page does not say which policy denied an intent, because the response has one result for the whole set.
 
@@ -86,7 +87,7 @@ The page does not say which policy denied an intent, because the response has on
 
 | **State**     | **Definition** |
 | ------------- | -------------- |
-| Challengeable | The window has not closed. Where challenges are enabled, anyone can re-run the evaluation and prove the result wrong. A task with no response also shows this state. |
+| Challengeable | The window has not closed. Where challenges are enabled, anyone can re-run the evaluation and prove the result wrong, unless the task uses private data. A task with no response also shows this state. |
 | Settled       | The window closed with no successful challenge. |
 | Invalidated   | A challenge proved the response wrong. The attestation is void and the operators that signed it were slashed. |
 
