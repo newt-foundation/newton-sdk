@@ -36,7 +36,7 @@ The gateway has no method that returns a past task, so save the task ID and the 
 | **Term**       | **Definition** |
 | -------------- | -------------- |
 | Task           | One intent checked against a policy client's policies. It keeps the policy set that was in force when it was created. |
-| Policy         | A Rego module, with an optional WASM module that fetches the data it needs. It is immutable at its address. |
+| Policy         | A Rego module, with an optional WASM module that fetches the data it needs. Its code and parameter schema cannot change at its address. |
 | Policy client  | A smart contract that Newton protects, such as a vault. It requires every policy in its set to allow an intent. |
 | Policy set     | A policy client's ordered list of policies, each with its own parameters and expiry. Its ID is the `policyId`, which changes with every revision. |
 | Attestation    | The onchain record of an authorized task. The policy client can use it once, before it expires. |
@@ -52,22 +52,23 @@ The summary at the top of a task has these fields:
 | Policy Set          | The `policyId` and revision the task is bound to. |
 | Policies            | The policies in that set, and how many of them have WASM. |
 | Chain               | The chain the policy client is on. |
-| Evaluation          | `AUTHORIZED` when every policy allowed the intent, otherwise `DENIED`. A task with no response also shows `DENIED`. |
+| Evaluation          | `AUTHORIZED` when every policy allowed the intent, otherwise `DENIED`. A task with no recorded result also shows `DENIED`. |
 | Quorum              | The share of stake that signed the response, and the threshold it had to meet. |
 | Created             | When the task was created. |
 | Proof State         | The state of the attestation. See [Proof states](#proof-states). |
-| Attestation Expires | The block at which the attestation expires. It has to be used before this block. |
+| Attestation Expires | The expiry block recorded with the response. An attestation has to be used before this block. |
 | Challenge Window    | Whether the response can still be challenged, and the block at which the window closes. |
 
 Below the summary, the page has these sections:
 
 | **Section**             | **Definition** |
 | ----------------------- | -------------- |
-| Chain of custody        | The steps the task went through, with the transactions that recorded them. |
+| Chain of custody        | The steps the task went through. |
 | Intent                  | The transaction the policies evaluated: sender, target, chain, function, value, and calldata. |
 | Attestation             | The operators' response and its aggregate BLS signature. |
 | Policies                | Each policy in the task's set, with its entrypoint and `expireAfter`. |
 | Policy source           | The Rego code of each policy. |
+| Verify independently    | A command that re-runs the check. |
 
 The page does not say which policy denied an intent, because the response has one result for the whole set.
 
@@ -85,7 +86,7 @@ The page does not say which policy denied an intent, because the response has on
 
 | **State**     | **Definition** |
 | ------------- | -------------- |
-| Challengeable | The window is open. Anyone can re-run the evaluation and prove the result wrong. |
+| Challengeable | The window has not closed. Where challenges are enabled, anyone can re-run the evaluation and prove the result wrong. A task with no response also shows this state. |
 | Settled       | The window closed with no successful challenge. |
 | Invalidated   | A challenge proved the response wrong. The attestation is void and the operators that signed it were slashed. |
 
