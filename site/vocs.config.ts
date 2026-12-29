@@ -121,6 +121,7 @@ export default defineConfig({
     { source: '/developers/vaults/vault-sdk', destination: '/developers/vaults/sdk/overview' },
     { source: '/developers/vaults/sdk/composite-policy-packs', destination: '/developers/vaults/sdk/policies' },
     { source: '/developers/overview/newton-explorer', destination: '/developers/resources/newton-explorer' },
+    { source: '/developers/reference/explorer-api', destination: '/developers/resources/newton-explorer' },
     { source: '/developers/advanced/kms-encryption', destination: '/developers/advanced/encrypting-secrets' },
     { source: '/developers/guides/zktls-twitter', destination: '/developers/guides/writing-data-oracles' },
   ],
@@ -247,7 +248,6 @@ export default defineConfig({
         items: [
           { text: 'SDK Reference', link: '/developers/reference/sdk-reference' },
           { text: 'RPC API', link: '/developers/reference/rpc-api' },
-          { text: 'Explorer API', link: '/developers/reference/explorer-api' },
           { text: 'Command Line Tool', link: '/developers/reference/command-line-tool' },
           { text: 'Contract Addresses', link: '/developers/reference/contract-addresses' },
           { text: 'Error Reference', link: '/developers/reference/error-reference' },

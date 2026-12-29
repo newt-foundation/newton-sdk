@@ -68,15 +68,52 @@ The [Newton Explorer](/developers/resources/newton-explorer) provides a visual i
 - Inspect attestation details (signers, quorum, expiration)
 - Trace the evaluation flow from intent to onchain verification
 
-### From the terminal
+The Explorer does not show why a task failed. Read that from the task result.
 
-The same data is available from the [Explorer API](/developers/reference/explorer-api). Fetch a live task by the `task_id` from `newt_createTask` and pull out the fields that explain its result:
+### From the task result
 
-```bash
-curl -sS https://explorer.api.newton.xyz/v1/task/$TASK_ID \
-  -H "X-Protocol-Network: testnet" \
-  | jq '{evaluation_result, error, operator_errors, policy_task_data}'
+The [`newt_createTask`](/developers/reference/rpc-api#newt_createtask) result carries the fields that explain a live task: `error` if the task failed, otherwise `task_response.allowed` and `task_response.policy_task_data`. `newton-cli task submit-evaluation-request` prints the whole result. In the SDK, log it where you submit:
+
+```ts twoslash
+import { createWalletClient, hexToString, http } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { sepolia } from 'viem/chains';
+import { newtonWalletClientActions } from '@newton-xyz/sdk';
+
+const walletClient = createWalletClient({
+  account: privateKeyToAccount('0x' + '1'.repeat(64) as `0x${string}`),
+  chain: sepolia,
+  transport: http('https://eth-sepolia.g.alchemy.com/v2/demo'),
+}).extend(newtonWalletClientActions());
+
+const request = {
+  policyClient: '0x1234567890123456789012345678901234567890',
+  intent: {
+    from: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
+    to: '0xb1aD5f82407bC0f19f42b2614fb9083035a36b69',
+    value: '0x0',
+    data: '0x',
+    chainId: 11155111,
+    functionSignature: '0x',
+  },
+  wasmArgs: ['0x'] as `0x${string}`[],
+  timeout: 30,
+} as const;
+// ---cut---
+try {
+  const { result } = await walletClient.evaluateIntentDirect(request);
+  console.log(result.task.taskId, result.allowed);
+  for (const { policyAddress, policyData } of result.taskResponse.policyTaskData) {
+    // Oracle output each policy was evaluated against
+    console.log(policyAddress, policyData.map(({ data }) => hexToString(data)));
+  }
+} catch (error) {
+  // For a failed task, the message has the task ID and the gateway's reason
+  console.error(error);
+}
 ```
+
+The gateway has no method that returns a past task, so save the result if you need it later.
 
 `policy_task_data` contains ordered evidence from the original evaluation. Preserve the original snapshot for historical reproduction; `newt_simulateTask` resolves the current set and is not a replay endpoint.
 
@@ -101,7 +138,7 @@ If an attestation fails onchain verification, check:
 | Onchain verification fails | Operator set rotated or wrong chain | Check reference block and chain ID |
 | `TaskAlreadyExists` error | A task is already recorded under this task ID. The gateway gives every request a new task ID, so a resubmitted intent does not collide | Resubmit the request |
 | Policy denies an intent above a value limit | Intent value exceeds a threshold set in the policy params | Check `data.params` values on your PolicyClient |
-| A live task was non-compliant or failed and you need to know why | Oracle data, params, or operator errors | Fetch the task from the [Explorer API](/developers/reference/explorer-api#check-a-task-after-submitting-it) and inspect `error`, `operator_errors`, and `policy_task_data` |
+| A live task was non-compliant or failed and you need to know why | Oracle data, params, or operator errors | Inspect `error` and `task_response.policy_task_data` in the [task result](#from-the-task-result) |
 
 ## SDK Debugging
 

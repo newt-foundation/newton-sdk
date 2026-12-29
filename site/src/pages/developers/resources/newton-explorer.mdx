@@ -6,16 +6,28 @@ showAskAi: false
 
 # Newton Explorer [The Newton Explorer showcases the key information available in the protocol. At its core, there are two components: **tasks** and **policies**. This document provides context on the data fields in the explorer and the various states that are possible.]
 
-**Newton Explorer:** https://explorer.newton.xyz/
+Mainnet and testnet have separate Explorers:
 
-## Programmatic access
+| Network | Explorer | Task page |
+|---------|----------|-----------|
+| Mainnet | https://explorer.newton.xyz | `https://explorer.newton.xyz/tasks/<task_id>` |
+| Testnet | https://testnet.explorer.newton.xyz | `https://testnet.explorer.newton.xyz/tasks/<task_id>` |
 
-The tasks and policies shown in the Explorer are also available from the public [Explorer API](/developers/reference/explorer-api). Use it to look up tasks and policies from your own code:
+:::note
+A task whose evaluation failed shows as denied, with the attestation "not yet responded", and the page does not show the failure reason. Read the reason from the gateway result, as described below.
+:::
 
-```bash
-curl -sS https://explorer.api.newton.xyz/v1/task/<task_id> \
-  -H "X-Protocol-Network: testnet"
-```
+## Read task results from code
+
+The Explorer has no public API. Use the SDK or the [RPC API](/developers/reference/rpc-api) instead:
+
+| Need | Use |
+|------|-----|
+| Verdict and the policy data behind it | `task_response.allowed` and `task_response.policy_task_data` from [`newt_createTask`](/developers/reference/rpc-api#newt_createtask), or `result.allowed` and `result.taskResponse.policyTaskData` from SDK [`evaluateIntentDirect`](/developers/reference/sdk-reference#evaluateintentdirect) |
+| Why a task failed | `error` in the `newt_createTask` result, `data.error` in the last [`newt_sendTask` update](/developers/reference/rpc-api#websocket-updates), or the error the SDK call throws |
+| Whether a task is responded, spent, expired, or challenged onchain | SDK [`getTaskStatus`](/developers/reference/sdk-reference#gettaskstatus) |
+
+The gateway has no method that returns a past task, so save the task ID and the result when you submit.
 
 ## Definitions
 
