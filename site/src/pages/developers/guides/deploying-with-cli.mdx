@@ -228,7 +228,7 @@ newton-cli --chain-id "$CHAIN_ID" secrets upload \
   --policy-address 0xPOLICY
 ```
 
-`secrets upload` encrypts the file locally with the gateway's HPKE public key and stores it through [`newt_storeEncryptedSecrets`](/developers/reference/rpc-api#newt_storeencryptedsecrets). It uses the same `API_KEY` or login as `policy deploy`. Upload once per policy that needs secrets.
+`secrets upload` encrypts the file locally with the gateway's HPKE public key and stores it through [`newt_storeEncryptedSecrets`](/developers/reference/rpc-api#newt_storeencryptedsecrets). It must be signed by the PolicyClient owner, with `PRIVATE_KEY` or a `--session` file; no API key is involved. Upload once per policy that needs secrets.
 
 Pure-Rego policies skip this step. Keep secrets outside tracked source and never print them while diagnosing uploads.
 
