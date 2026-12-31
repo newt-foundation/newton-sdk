@@ -14,7 +14,7 @@ Mainnet and testnet have separate Explorers:
 | Testnet | https://testnet.explorer.newton.xyz | `https://testnet.explorer.newton.xyz/tasks/<task_id>` |
 
 :::note
-A task whose evaluation failed shows as denied, with the attestation "not yet responded", and the page does not show the failure reason. Read the reason from the gateway result, as described below.
+If a task failed and never got an onchain response, its page says "Task failed" and gives a short reason instead of a verdict. It shows no proof state, expiry, or challenge window. The reason is one of a few fixed sentences, not the gateway's own error message. The table below says where to read that.
 :::
 
 ## Read task results from code
@@ -24,7 +24,7 @@ The Explorer has no API for outside use. Use the SDK or the [RPC API](/developer
 | Need | Use |
 |------|-----|
 | Verdict and the policy data behind it | `task_response.allowed` and `task_response.policy_task_data` from [`newt_createTask`](/developers/reference/rpc-api#newt_createtask), or `result.allowed` and `result.taskResponse.policyTaskData` from SDK [`evaluateIntentDirect`](/developers/reference/sdk-reference#evaluateintentdirect) |
-| Why a task failed | `error` in the `newt_createTask` result, `data.error` in the last [`newt_sendTask` update](/developers/reference/rpc-api#websocket-updates), or the error the SDK call throws |
+| Why a task failed | `error` in the `newt_createTask` result, `data.error` in the last [`newt_sendTask` update](/developers/reference/rpc-api#websocket-updates), or the error the SDK call throws. If the onchain submission failed after you got the result, `error_message` in the [failure notification](/developers/reference/rpc-api#failure-notifications) |
 | Whether a task is responded, spent, expired, or challenged onchain | SDK [`getTaskStatus`](/developers/reference/sdk-reference#gettaskstatus) |
 
 The gateway has no method that returns a past task, so save the task ID and the result when you submit.
@@ -52,14 +52,14 @@ The summary at the top of a task has these fields:
 | Policy Set          | The `policyId` and revision the task is bound to. |
 | Policies            | The policies in that set, and how many of them have WASM. |
 | Chain               | The chain the policy client is on. |
-| Evaluation          | `AUTHORIZED` when every policy allowed the intent, otherwise `DENIED`. A task with no recorded result also shows `DENIED`. |
+| Evaluation          | `AUTHORIZED` when every policy allowed the intent, otherwise `DENIED`. A failed task shows `NOT RECORDED`. Any other task with no recorded result shows `DENIED`. |
 | Quorum              | The share of stake that signed the response, and the threshold it had to meet. |
 | Created             | When the task was created. |
 | Proof State         | The state of the attestation. See [Proof states](#proof-states). |
 | Attestation Expires | The expiry block recorded with the response. An attestation has to be used before this block. |
 | Challenge Window    | Whether the response can still be challenged, and the block at which the window closes. |
 
-Below the summary, the page has these sections:
+Below the summary, the page has these sections. A failed task has no Policy source or Verify independently section, and shows Policies only when they are on record.
 
 | **Section**             | **Definition** |
 | ----------------------- | -------------- |
@@ -87,7 +87,7 @@ The page does not say which policy denied an intent, because the response has on
 
 | **State**     | **Definition** |
 | ------------- | -------------- |
-| Challengeable | The window has not closed. Where challenges are enabled, anyone can re-run the evaluation and prove the result wrong, unless the task uses private data. A task with no response also shows this state. |
+| Challengeable | The window has not closed. Where challenges are enabled, anyone can re-run the evaluation and prove the result wrong, unless the task uses private data. A task that has no response yet, and has not failed, also shows this state. |
 | Settled       | The window closed with no successful challenge. |
 | Invalidated   | A challenge proved the response wrong. The attestation is void and the operators that signed it were slashed. |
 

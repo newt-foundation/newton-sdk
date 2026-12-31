@@ -68,7 +68,7 @@ The [Newton Explorer](/developers/resources/newton-explorer) provides a visual i
 - Inspect attestation details (signers, quorum, expiration)
 - Trace the evaluation flow from intent to onchain verification
 
-The Explorer does not show why a task failed. Read that from the task result.
+If a task failed and never got an onchain response, its Explorer page shows a short reason, not the gateway's own error message. For an evaluation or aggregation failure, that message is in the task result. An onchain submission failure arrives as a [failure notification](/developers/reference/rpc-api#failure-notifications) instead.
 
 ### From the task result
 
