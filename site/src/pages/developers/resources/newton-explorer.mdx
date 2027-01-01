@@ -6,59 +6,94 @@ showAskAi: false
 
 # Newton Explorer [The Newton Explorer showcases the key information available in the protocol. At its core, there are two components: **tasks** and **policies**. This document provides context on the data fields in the explorer and the various states that are possible.]
 
-**Newton Explorer:** https://explorer.newton.xyz/
+Mainnet and testnet have separate Explorers:
 
-## Programmatic access
+| Network | Explorer | Task page |
+|---------|----------|-----------|
+| Mainnet | https://explorer.newton.xyz | `https://explorer.newton.xyz/tasks/<task_id>` |
+| Testnet | https://testnet.explorer.newton.xyz | `https://testnet.explorer.newton.xyz/tasks/<task_id>` |
 
-The tasks and policies shown in the Explorer are also available from the public [Explorer API](/developers/reference/explorer-api). Use it to look up tasks and policies from your own code:
+:::note
+If a task failed and never got an onchain response, its page says "Task failed" and gives a short reason instead of a verdict. It shows no proof state, expiry, or challenge window. The reason is one of a few fixed sentences, not the gateway's own error message. The table below says where to read that.
+:::
 
-```bash
-curl -sS https://explorer.api.newton.xyz/v1/task/<task_id> \
-  -H "X-Protocol-Network: testnet"
-```
+## Read task results from code
+
+The Explorer has no API for outside use. Use the SDK or the [RPC API](/developers/reference/rpc-api) instead:
+
+| Need | Use |
+|------|-----|
+| Verdict and the policy data behind it | `task_response.allowed` and `task_response.policy_task_data` from [`newt_createTask`](/developers/reference/rpc-api#newt_createtask), or `result.allowed` and `result.taskResponse.policyTaskData` from SDK [`evaluateIntentDirect`](/developers/reference/sdk-reference#evaluateintentdirect) |
+| Why a task failed | `error` in the `newt_createTask` result, `data.error` in the last [`newt_sendTask` update](/developers/reference/rpc-api#websocket-updates), or the error the SDK call throws. If the onchain submission failed after you got the result, `error_message` in the [failure notification](/developers/reference/rpc-api#failure-notifications) |
+| Whether a task is responded, spent, expired, or challenged onchain | SDK [`getTaskStatus`](/developers/reference/sdk-reference#gettaskstatus) |
+
+The gateway has no method that returns a past task, so save the task ID and the result when you submit.
 
 ## Definitions
 
 ### General
 
-| **Term**      | **Definition**                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| Task          | The atomic unit that the protocol validates. It includes an intent and a reference to the policy. |
-| Policy        | User-specific policy with parameters set by a user when they choose to use it.                    |
-| Compliant     | When a task meets the criteria defined by a policy.                                               |
-| Non-compliant | When a task does not meet the criteria defined by a policy.                                       |
+| **Term**       | **Definition** |
+| -------------- | -------------- |
+| Task           | One intent checked against a policy client's policies. It keeps the policy set that was in force when it was created. |
+| Policy         | A Rego module, with an optional WASM module that fetches the data it needs. Its code and parameter schema cannot change at its address. |
+| Policy client  | A smart contract that Newton protects, such as a vault. It requires every policy in its set to allow an intent. |
+| Policy set     | A policy client's ordered list of policies, each with its own parameters and expiry. Its ID is the `policyId`, which changes with every revision. |
+| Attestation    | The onchain record of an authorized task. The policy client can use it once, before it expires. |
 
-### Task
+### Task page
 
-| **Term**              | **Definition**                                                                                  |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| Current Status        | Information on the stage a particular task is in. See section below for possible values.        |
-| Sender                | The address of the wallet that initiated the transaction to the protocol.                       |
-| Policy Client Address | The address of the policy-guarded smart contract. This could represent a vault for an end-user. |
-| Evaluation Result     | Indicates whether a policy is passed or not. Possible values: compliant or non-compliant.       |
-| Date Created          | The date the task was first recognized by the protocol.                                         |
-| Last Updated          | The date the task last changed status.                                                          |
-| Intent                | The actual EVM transaction for which the policy is being evaluated.                             |
+The summary at the top of a task has these fields:
 
-### Policy Evaluation
+| **Field**           | **Definition** |
+| ------------------- | -------------- |
+| Sender              | The address the intent is sent from. |
+| Policy Client       | The policy client the task was created for. |
+| Policy Set          | The `policyId` and revision the task is bound to. |
+| Policies            | The policies in that set, and how many of them have WASM. |
+| Chain               | The chain the policy client is on. |
+| Evaluation          | `AUTHORIZED` when every policy allowed the intent, otherwise `DENIED`. A failed task shows `NOT RECORDED`. Any other task with no recorded result shows `DENIED`. |
+| Quorum              | The share of stake that signed the response, and the threshold it had to meet. |
+| Created             | When the task was created. |
+| Proof State         | The state of the attestation. See [Proof states](#proof-states). |
+| Attestation Expires | The expiry block recorded with the response. An attestation has to be used before this block. |
+| Challenge Window    | Whether the response can still be challenged, and the block at which the window closes. |
 
-| **Term**           | **Definition**                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Policy address     | A generic policy written by a developer. Policies can be customized by end-users as used by a task for evaluation |
-| Policy ID          | Unique identifier representing a user-specific policy.                                                            |
-| Date Created       | The time at which a policy was created for the user.                                                              |
-| Time of Evaluation | The time at which the task was evaluated as compliant or non-compliant.                                           |
-| Evaluation Result  | Indicates whether a policy is passed or not. Possible values: compliant or non-compliant.                         |
-| Intent             | The actual EVM transaction for which the policy is being evaluated.                                               |
-| Policy Data        | Offchain data produced by the data oracle as defined in the policy.                                               |
-| Policy Params      | User-specific parameters used to customize a policy.                                                              |
-| Policy Code        | The Rego code that defines the logic of a policy.                                                                 |
-| Policy Simulation  | A local browser evaluation of an intent, used to keep operators honest.                                           |
+Below the summary, the page has these sections. A failed task has no Policy source or Verify independently section, and shows Policies only when they are on record.
 
----
+| **Section**             | **Definition** |
+| ----------------------- | -------------- |
+| Chain of custody        | The steps the task went through. |
+| Intent                  | The transaction the policies evaluated: sender, target, chain, function, value, and calldata. |
+| Attestation             | The operators' response and its aggregate BLS signature. |
+| Operator set            | The operators that signed. Shown only when they are on record. |
+| Policies                | Each policy in the task's set, with its entrypoint and `expireAfter`. |
+| Policy source           | The Rego code of each policy. |
+| Verify independently    | A `newton-cli` command that shows the policy client's registration onchain. It does not re-run the evaluation. |
 
-## Task Lifecycle
+The page does not say which policy denied an intent, because the response has one result for the whole set.
 
-1. **Intent evaluation requested:** The task is sent to an AVS operator for evaluation.
-2. **Intent evaluated:** The AVS operator has evaluated the task against the policy to determine compliance.
-3. **Proof consumed / Proof expired:** Once the protocol generates a proof and provides it to the developer, the policy client can use it to complete the transaction. If the proof is used, it is "consumed". If the expiration window passes, as defined by the policy, it is "expired".
+### Proof states
+
+| **State**         | **Definition** |
+| ----------------- | -------------- |
+| Pending           | The Explorer has no attestation on record for the task. |
+| Valid until block | The attestation is stored and can be used before that block. |
+| Consumed          | The policy client used the attestation. It cannot be used again. |
+| Expired           | The attestation reached its expiry block without being used. |
+| Not issued        | The response denied the intent, so there is no attestation. |
+
+### Challenge states
+
+| **State**     | **Definition** |
+| ------------- | -------------- |
+| Challengeable | The window has not closed. Where challenges are enabled, anyone can re-run the evaluation and prove the result wrong, unless the task uses private data. A task that has no response yet, and has not failed, also shows this state. |
+| Settled       | The window closed with no successful challenge. |
+| Invalidated   | A challenge proved the response wrong. The attestation is void and the operators that signed it were slashed. |
+
+## Task lifecycle
+
+1. **Submitted:** The gateway accepts the intent and reads the policy client's current policy set.
+2. **Evaluated:** Each policy's WASM fetches its data, and its Rego evaluates the intent against that data and the client's parameters.
+3. **Responded:** The operators sign one result for the whole set, and the response goes onchain. If every policy allowed the intent, an attestation is stored. A denial stores none.
+4. **Consumed or expired:** The policy client uses the attestation once to run the guarded call. Once it reaches its expiry block, it can no longer be used.

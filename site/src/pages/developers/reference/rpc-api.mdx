@@ -338,7 +338,7 @@ The `NewtonPolicyClient` mixin uses the same domain, so its `eip712Domain()` ret
 The `task`, `task_response`, and `signature_data` fields enable clients to call `validateAttestationDirect` optimistically without waiting for onchain task submission. The `signature_data` field contains pre-built, chain-aware encoded bytes ready to pass directly to the contract, and `validateAttestationDirect` computes its own expiry.
 :::
 
-To look the task up later, including its evaluation result, operator errors, and the policy data it was evaluated against, pass `task_id` to the [Explorer API](/developers/reference/explorer-api#get-a-task).
+Save this result if you need it later: no gateway method returns a past task. The [Newton Explorer](/developers/resources/newton-explorer) shows a task by its `task_id`, including the verdict and policy set. For a failed task it shows a short reason, not the `error` text.
 
 #### Example
 

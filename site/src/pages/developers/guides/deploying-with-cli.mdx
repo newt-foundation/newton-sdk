@@ -228,7 +228,7 @@ newton-cli --chain-id "$CHAIN_ID" secrets upload \
   --policy-address 0xPOLICY
 ```
 
-`secrets upload` encrypts the file locally with the gateway's HPKE public key and stores it through [`newt_storeEncryptedSecrets`](/developers/reference/rpc-api#newt_storeencryptedsecrets). It uses the same `API_KEY` or login as `policy deploy`. Upload once per policy that needs secrets.
+`secrets upload` encrypts the file locally with the gateway's HPKE public key and stores it through [`newt_storeEncryptedSecrets`](/developers/reference/rpc-api#newt_storeencryptedsecrets). It must be signed by the PolicyClient owner, with `PRIVATE_KEY` or a `--session` file; no API key is involved. Upload once per policy that needs secrets.
 
 Pure-Rego policies skip this step. Keep secrets outside tracked source and never print them while diagnosing uploads.
 
@@ -245,15 +245,12 @@ Check these values onchain:
 
 Use `@newton-xyz/sdk` `evaluateIntentDirect` for a live direct-attestation flow. The browser wallet signs the exact EIP-712 intent; a server Route Handler signs the gateway call with `NEWTON_SIGNER_KEY`, an approved delegator of the PolicyClient. See [Frontend SDK Integration](/developers/guides/frontend-sdk-integration).
 
-After the first live evaluation, confirm the task was recorded against the right PolicyClient with the [Explorer API](/developers/reference/explorer-api):
+After the first live evaluation, confirm the task was recorded against the right PolicyClient. Open it in the [Newton Explorer](/developers/resources/newton-explorer) by the task ID in `result.task.taskId`:
 
-```bash
-curl -sS https://explorer.api.newton.xyz/v1/task/$TASK_ID \
-  -H "X-Protocol-Network: testnet" \
-  | jq '{policy_client_address, policy_id, evaluation_result, error}'
-```
+- Testnet: `https://testnet.explorer.newton.xyz/tasks/<task_id>`
+- Mainnet: `https://explorer.newton.xyz/tasks/<task_id>`
 
-`policy_client_address` and `policy_id` should match what you bound in Step 6.
+**Policy client** and **Policy set** should match the client address and policy-set ID that `newton-cli policy-client show` printed in Step 6. The ID covers the revision, so there is no need to compare that separately.
 
 ## Agent-assisted deployment
 
