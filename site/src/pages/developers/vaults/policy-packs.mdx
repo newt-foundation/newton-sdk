@@ -89,13 +89,14 @@ With `newton-cli` 0.7.0 or later, deploy each module's policy. Build the CLI fro
 #    to this environment's gateway object store.
 newton-cli policy-files upload-cids -d policies/vaultsfyi --entrypoint vault_risk_rating.allow \
   --secrets-schema-file policies/vaultsfyi/secrets_schema.json \
-  --gateway-url "$GATEWAY_URL" --private-key "$PRIVATE_KEY" -o policies/vaultsfyi/policy_cids.json
+  --gateway-url "$GATEWAY_URL" --account owner -o policies/vaultsfyi/policy_cids.json
 
 # 2. Set "wasmCid" in policy_cids.json to the pack's deployments[chainId][env].wasmCid.
 
 # 3. Deploy the NewtonPolicy.
 newton-cli policy deploy --policy-cids policies/vaultsfyi/policy_cids.json \
-  --policy-file policies/vaultsfyi/policy.rego --skip-cids
+  --policy-file policies/vaultsfyi/policy.rego --skip-cids \
+  --account owner
 ```
 
 Each gateway has its own object store, so upload per environment. The pack's WASM must already be in that environment's store. A pure-Rego `_policy` gate is deployed the same way without step 2 and without a secrets schema; its `wasmCid` stays `""`.

@@ -454,11 +454,11 @@ newton-cli policy-client list \
 
 # Deactivate / activate / transfer ownership
 newton-cli policy-client deactivate \
-  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --private-key $KEY --rpc-url $RPC
+  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --account owner --rpc-url $RPC
 newton-cli policy-client activate \
-  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --private-key $KEY --rpc-url $RPC
+  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --account owner --rpc-url $RPC
 newton-cli policy-client transfer-ownership \
-  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --new-owner 0x... --private-key $KEY --rpc-url $RPC
+  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --new-owner 0x... --account owner --rpc-url $RPC
 ```
 
 ### IdentityRegistry Integration

@@ -63,18 +63,14 @@ The config file and `NEWTON_CLI__` variables apply only to `task`, `privacy` and
 
 ### Config File
 
-`task`, `privacy` and the `policy-client` subcommands other than `register` and `show` stop with an error that starts with `Failed to deserialize configuration` unless the config file or `NEWTON_CLI__` variables set `eth_rpc_url`, `gateway_url` and `signer`. Keep the non-secret keys in `~/.newton/newton-cli.toml`:
+`task`, `privacy` and the `policy-client` subcommands other than `register` and `show` stop with an error that starts with `Failed to deserialize configuration` unless the config file or `NEWTON_CLI__` variables set `eth_rpc_url` and `gateway_url`. Set them in `~/.newton/newton-cli.toml`:
 
 ```toml
 eth_rpc_url = "https://your-rpc.example"
 gateway_url = "https://gateway.testnet.newton.xyz/rpc"
 ```
 
-Set `signer` in the environment or `~/.newton/.env`, not in the file. No command signs with it; the subcommands that send transactions take `--private-key` (`PRIVATE_KEY`) instead.
-
-```bash
-export NEWTON_CLI__SIGNER__PRIVATE_KEY="your_private_key"
-```
+The file holds no signing key. Remove a `[signer]` section left over from an older version.
 
 Some commands read contract addresses from bundled deployment files: `policy-client register` defaults `--registry` to the bundled `PolicyClientRegistry` for `--chain-id`, and `newton-cli deployments show --chain-id <id>` prints a chain's integrator addresses. The other `policy-client` subcommands that take `--registry` need it passed explicitly.
 
@@ -84,11 +80,30 @@ Most commands accept configuration through environment variables or command-line
 
 ```bash
 export CHAIN_ID=84532
-export PRIVATE_KEY="your_private_key"
 export RPC_URL="https://your-rpc.example"
 ```
 
 Never paste secret values into chat with a coding agent or place them directly in command arguments, where they can leak through shell history and process inspection.
+
+### Signing key
+
+Keep the wallet key in an encrypted file and name it with `--account`. Foundry's `cast` creates the file in `~/.foundry/keystores`, and asks for the key and a password:
+
+```bash
+cast wallet import owner --interactive
+newton-cli policy deploy -p policies/my-policy --account owner
+```
+
+Every command that signs takes these options:
+
+| Flag | Description |
+| --- | --- |
+| `--account` | Name of an encrypted key in `~/.foundry/keystores` |
+| `--keystore` | Path to an encrypted key file stored anywhere else |
+| `--password-file` | File holding the password, for scripts; without it, the CLI asks |
+| `--private-key` | Raw key (falls back to `PRIVATE_KEY`) |
+
+In CI, set `PRIVATE_KEY` from your CI system's secret store. Avoid the `--private-key` flag: the key stays in shell history, and other programs can see it while the command runs. `--account` and `--keystore` win over `PRIVATE_KEY`; combining them with the flag is an error.
 
 ### Global Flags
 
@@ -117,8 +132,8 @@ Generates CIDs for policy files and uploads them to the Gateway object store via
 | `--entrypoint` | Yes | Policy entrypoint (e.g. `max_gas_price.allow`) |
 | `--secrets-schema-file` | No | Path to a secrets schema JSON file (if omitted, `secrets_schema.json` in `--directory` is uploaded when present) |
 | `--gateway-url` | No | Gateway URL override (falls back to `GATEWAY_URL`, then the chain's gateway) |
-| `--private-key` | Unless `--session` | Key that signs gateway requests (falls back to `PRIVATE_KEY`) |
-| `--session` | No | Session file from [`session create`](#session-create), signing in place of `--private-key` (falls back to `NEWTON_SESSION`) |
+| `--account` | Unless `--session` | [Signing key](#signing-key) for gateway requests |
+| `--session` | No | Session file from [`session create`](#session-create), signing in place of the wallet key (falls back to `NEWTON_SESSION`) |
 
 **Usage**
 
@@ -126,7 +141,8 @@ Generates CIDs for policy files and uploads them to the Gateway object store via
 newton-cli --chain-id 84532 policy-files upload-cids \
     --directory policy-files \
     --output policy-files/policy_cids.json \
-    --entrypoint "max_gas_price.allow"
+    --entrypoint "max_gas_price.allow" \
+    --account owner
 ```
 
 ---
@@ -144,7 +160,7 @@ Mainnet policy usage requires allowlisting by the Newton team. Before deploying 
 **Usage**
 
 ```bash
-newton-cli policy deploy -p policies/my-policy
+newton-cli policy deploy -p policies/my-policy --account owner
 ```
 
 #### `simulate`
@@ -241,12 +257,12 @@ Deactivates a registered PolicyClient. Prevents new identity links.
 | --- | --- | --- |
 | `--registry` | Yes | Address of the PolicyClientRegistry contract |
 | `--client` | Yes | Address of the policy client contract |
-| `--private-key` | No | Deployer private key (falls back to `PRIVATE_KEY` env var) |
+| `--account` | Yes | [Signing key](#signing-key) of the client owner |
 | `--rpc-url` | No | RPC endpoint URL (falls back to `RPC_URL` env var) |
 
 ```bash
 newton-cli --chain-id 84532 policy-client deactivate \
-  --registry 0x... --client 0x... --private-key $KEY --rpc-url $RPC
+  --registry 0x... --client 0x... --account owner --rpc-url $RPC
 ```
 
 #### `activate`
@@ -257,12 +273,12 @@ Reactivates a previously deactivated PolicyClient.
 | --- | --- | --- |
 | `--registry` | Yes | Address of the PolicyClientRegistry contract |
 | `--client` | Yes | Address of the policy client contract |
-| `--private-key` | No | Deployer private key (falls back to `PRIVATE_KEY` env var) |
+| `--account` | Yes | [Signing key](#signing-key) of the client owner |
 | `--rpc-url` | No | RPC endpoint URL (falls back to `RPC_URL` env var) |
 
 ```bash
 newton-cli --chain-id 84532 policy-client activate \
-  --registry 0x... --client 0x... --private-key $KEY --rpc-url $RPC
+  --registry 0x... --client 0x... --account owner --rpc-url $RPC
 ```
 
 #### `transfer-ownership`
@@ -274,12 +290,12 @@ Transfers registry ownership of a PolicyClient contract.
 | `--registry` | Yes | Address of the PolicyClientRegistry contract |
 | `--client` | Yes | Address of the policy client contract |
 | `--new-owner` | Yes | Address of the new owner |
-| `--private-key` | No | Private key of the current owner (falls back to `PRIVATE_KEY` env var) |
+| `--account` | Yes | [Signing key](#signing-key) of the current owner |
 | `--rpc-url` | No | RPC endpoint URL (falls back to `RPC_URL` env var) |
 
 ```bash
 newton-cli --chain-id 84532 policy-client transfer-ownership \
-  --registry 0x... --client 0x... --new-owner 0x... --private-key $KEY --rpc-url $RPC
+  --registry 0x... --client 0x... --new-owner 0x... --account owner --rpc-url $RPC
 ```
 
 ---
@@ -299,8 +315,8 @@ Encrypts secrets client-side via HPKE and uploads the sealed envelope to the gat
 | `--secrets-file` | Yes | Path to JSON file containing key-value secrets |
 | `--policy-client` | Yes | PolicyClient contract address |
 | `--policy-address` | Yes | NewtonPolicy contract address; the secrets must match the schema its `secretsSchemaCid` points to |
-| `--private-key` | Unless `--session` | Key that signs gateway requests: the PolicyClient owner's (falls back to `PRIVATE_KEY`) |
-| `--session` | No | Session file from [`session create`](#session-create), signing in place of `--private-key` (falls back to `NEWTON_SESSION`) |
+| `--account` | Unless `--session` | [Signing key](#signing-key) for gateway requests: the PolicyClient owner's |
+| `--session` | No | Session file from [`session create`](#session-create), signing in place of the wallet key (falls back to `NEWTON_SESSION`) |
 | `--chain-id` | Yes | Chain ID |
 | `--gateway-url` | No | Gateway RPC URL (auto-resolved from chain ID if omitted) |
 
@@ -355,8 +371,8 @@ Upload persistent identity data (KYC, credentials). After upload, register the r
 | `--identity-domain` | Yes | Identity domain hash as 0x-prefixed bytes32 (e.g. `keccak256("kyc")`) |
 | `--policy-client` | Yes | PolicyClient contract address |
 | `--gateway-url` | No | Gateway RPC URL |
-| `--private-key` | Unless `--session` | Key that signs gateway requests (falls back to `PRIVATE_KEY`) |
-| `--session` | No | Session file from [`session create`](#session-create), signing in place of `--private-key` (falls back to `NEWTON_SESSION`) |
+| `--account` | Unless `--session` | [Signing key](#signing-key) for gateway requests |
+| `--session` | No | Session file from [`session create`](#session-create), signing in place of the wallet key (falls back to `NEWTON_SESSION`) |
 
 ```bash
 newton-cli --chain-id 84532 privacy identity upload \
@@ -380,8 +396,8 @@ Upload provider-managed confidential data (blacklists, allowlists).
 | `--domain` | Yes | Data domain hash as 0x-prefixed bytes32 (e.g. `keccak256("newton.confidential.blacklist")`) |
 | `--policy-client` | Yes | PolicyClient contract address |
 | `--gateway-url` | No | Gateway RPC URL |
-| `--private-key` | Unless `--session` | Key that signs gateway requests (falls back to `PRIVATE_KEY`) |
-| `--session` | No | Session file from [`session create`](#session-create), signing in place of `--private-key` (falls back to `NEWTON_SESSION`) |
+| `--account` | Unless `--session` | [Signing key](#signing-key) for gateway requests |
+| `--session` | No | Session file from [`session create`](#session-create), signing in place of the wallet key (falls back to `NEWTON_SESSION`) |
 
 ```bash
 newton-cli --chain-id 84532 privacy confidential upload \
@@ -402,8 +418,8 @@ Encrypt ephemeral data for inline use in task requests. Ephemeral data exists on
 | `--data-file` | Yes | Path to the data JSON file to encrypt |
 | `--policy-client` | Yes | PolicyClient contract address |
 | `--gateway-url` | No | Gateway RPC URL |
-| `--private-key` | Unless `--session` | Key that signs gateway requests (falls back to `PRIVATE_KEY`) |
-| `--session` | No | Session file from [`session create`](#session-create), signing in place of `--private-key` (falls back to `NEWTON_SESSION`) |
+| `--account` | Unless `--session` | [Signing key](#signing-key) for gateway requests |
+| `--session` | No | Session file from [`session create`](#session-create), signing in place of the wallet key (falls back to `NEWTON_SESSION`) |
 
 ```bash
 # data.json contains {"credit_score": 750}
@@ -420,24 +436,24 @@ See [Privacy Flows](/developers/guides/privacy-flows) for the full architecture 
 
 ### Session
 
-Every gateway request is signed, by `--private-key` or by a session key under that key's grant. A session lets the owner key stay offline after one use. See [Authentication](/developers/overview/authentication).
+Every gateway request is signed, by your [signing key](#signing-key) or by a session key under that key's grant. A session lets the owner key stay offline after one use. See [Authentication](/developers/overview/authentication).
 
 #### `session create`
 
-Writes a fresh session key and `--private-key`'s grant for it to a file, readable only by you.
+Writes a fresh session key and your signing key's grant for it to a file, readable only by you.
 
 **Parameters**
 
 | Flag | Required | Description |
 | --- | --- | --- |
-| `--private-key` | Yes | Key that grants the session (falls back to `PRIVATE_KEY`) |
+| `--account` | Yes | [Signing key](#signing-key) that grants the session |
 | `--hours` | No | Grant lifetime in hours, 1 to 168 (default: 24); the gateway accepts at most a week |
 | `--out` | Yes | Session file to write; the command refuses to overwrite one |
 
 **Usage**
 
 ```bash
-newton-cli session create --private-key "$PRIVATE_KEY" --hours 24 --out session.json
+newton-cli session create --account owner --hours 24 --out session.json
 newton-cli --chain-id 84532 secrets upload --session session.json ...
 ```
 
@@ -454,8 +470,8 @@ Submits a policy evaluation task to the Newton network via the gateway.
 | Flag | Required | Description |
 | --- | --- | --- |
 | `--task-json` | Yes | Path to the task JSON file: `intent` and `policyClient` (required), plus optional `intentSignature`, `quorumNumber`, `quorumThresholdPercentage`, `wasmArgs` (array of hex strings, one per policy in the client's set) and `timeout` |
-| `--private-key` | Unless `--session` | Key that signs gateway requests: the PolicyClient owner's or an approved delegator's (falls back to `PRIVATE_KEY`) |
-| `--session` | No | Session file from [`session create`](#session-create), signing in place of `--private-key` (falls back to `NEWTON_SESSION`) |
+| `--account` | Unless `--session` | [Signing key](#signing-key) for gateway requests: the PolicyClient owner's or an approved delegator's |
+| `--session` | No | Session file from [`session create`](#session-create), signing in place of the wallet key (falls back to `NEWTON_SESSION`) |
 | `--gateway-url` | No | Gateway RPC URL (falls back to `GATEWAY_URL`, then the config's `gateway_url`, then the chain's gateway) |
 
 **Usage**
@@ -599,7 +615,7 @@ Runs automated migration for PolicyClient contracts that are incompatible with t
 | --- | --- | --- |
 | `--policy-client` | Yes | Address of the PolicyClient contract to migrate |
 | `--chain-id` | Yes | Chain ID where the contract is deployed |
-| `--private-key` | No | Private key of the policy client owner (falls back to `PRIVATE_KEY` env var) |
+| `--account` | Yes | [Signing key](#signing-key) of the policy client owner |
 | `--rpc-url` | No | RPC endpoint URL (falls back to `RPC_HTTP_URL_<chain_id>`, then `RPC_HTTP_URL`, then a built-in default) |
 | `--skip-check` | No | Skip compatibility check before migrating |
 | `--dry-run` | No | Simulate the migration without executing it |
@@ -609,7 +625,8 @@ Runs automated migration for PolicyClient contracts that are incompatible with t
 ```bash
 newton-cli version migrate \
   --policy-client "0x..." \
-  --chain-id 84532
+  --chain-id 84532 \
+  --account owner
 ```
 
 ---
@@ -665,7 +682,7 @@ For the full contract-side integration, see the [Smart Contract Integration](/de
   Pass `--chain-id` to the command or set the `CHAIN_ID` environment variable. `deployments show` reads only an explicit `--chain-id` on the command line (or `--network mainnet` or `--network testnet`), not `CHAIN_ID`. `version check-compatibility` and `version migrate` take their own required `--chain-id`, which must follow the subcommand name; `CHAIN_ID` does not set it.
 :::
 :::details[Failed to deserialize configuration]
-  `task`, `privacy` and the `policy-client` subcommands other than `register` and `show` need `eth_rpc_url`, `gateway_url` and `signer` from the config file or `NEWTON_CLI__` variables. See [Config File](#config-file).
+  `task`, `privacy` and the `policy-client` subcommands other than `register` and `show` need `eth_rpc_url` and `gateway_url` from the config file or `NEWTON_CLI__` variables. See [Config File](#config-file).
 :::
 :::details[HPKE private key not configured]
   The `secrets upload` command encrypts client-side. It fetches the gateway's HPKE public key automatically via `newt_getSecretsPublicKey`, so you don't need to configure a local key.
