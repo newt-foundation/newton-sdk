@@ -6,7 +6,7 @@ export interface SecureEnvelope {
   enc: string
   /** HPKE ciphertext including Poly1305 auth tag (hex-encoded, no 0x prefix) */
   ciphertext: string
-  /** Policy client address (0x-prefixed) */
+  /** Address the data is sealed for (0x-prefixed): policy client, identity owner or provider, by kind of data */
   policy_client: Address
   /** Chain ID for AAD context binding */
   chain_id: number
@@ -21,7 +21,7 @@ export interface SecureEnvelope {
 export interface CreateSecureEnvelopeParams {
   /** Plaintext data to encrypt (will be JSON-stringified if not a Uint8Array) */
   plaintext: Uint8Array | string | Record<string, unknown>
-  /** Address the data is sealed for: the policy client, or the identity owner for identity data */
+  /** Address the data is sealed for: the policy client, the identity owner for identity data, or the provider */
   policyClient: Address
   /** Chain ID for AAD context binding */
   chainId: number

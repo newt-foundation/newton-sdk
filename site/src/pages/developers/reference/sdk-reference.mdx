@@ -515,7 +515,7 @@ simulatePolicy(args: SimulatePolicyParams): Promise<SimulatePolicyResult>
 
 ### simulatePolicyData
 
-Simulates one Policy's WASM. No ownership verification is required for caller-supplied secrets. Pass `secrets` as the `envelope` that [`createSecureEnvelope`](#createsecureenvelope) returns, or as its JSON string; the SDK sends it as a SecureEnvelope JSON object. A string that is not JSON makes the call throw an `SDKError` with code `INVALID_ARGUMENT`. SDK 1.3.1 and earlier type `secrets` as a string and send it unchanged, and the gateway answers a string with `success: false` and `secrets is not a valid SecureEnvelope: <details>`.
+Simulates one Policy's WASM. When you pass `secrets`, you must own the policy client they are sealed for. Pass `secrets` as the `envelope` that [`createSecureEnvelope`](#createsecureenvelope) returns, or as its JSON string; the SDK sends it as a SecureEnvelope JSON object. A string that is not JSON makes the call throw an `SDKError` with code `INVALID_ARGUMENT`. SDK 1.3.1 and earlier type `secrets` as a string and send it unchanged, and the gateway answers a string with `success: false` and `secrets is not a valid SecureEnvelope: <details>`.
 
 ```ts
 const result = await walletClient.simulatePolicyData({
@@ -851,7 +851,7 @@ createSecureEnvelope(
 | Parameter              | Type     | Required | Description                                    |
 | ---------------------- | -------- | -------- | ---------------------------------------------- |
 | `args.plaintext`       | `Uint8Array \| string \| Record<string, unknown>` | Yes | Data to encrypt (objects are JSON-stringified) |
-| `args.policyClient`    | `Address`| Yes      | Address the data is sealed for (bound via AAD): the PolicyClient for secrets and ephemeral data, the identity owner for identity data |
+| `args.policyClient`    | `Address`| Yes      | Address the data is sealed for (bound via AAD): the PolicyClient for secrets and ephemeral data, the identity owner for identity data, the provider for confidential data |
 | `args.chainId`         | `number` | Yes      | Chain ID (bound via AAD)                       |
 | `args.recipientPublicKey` | `string` | Yes   | Gateway's X25519 public key                    |
 | `signingKey`           | `Uint8Array` | Yes  | Ed25519 private key seed (32 bytes)            |
@@ -1584,7 +1584,7 @@ client.createSecureEnvelope(params: CreateSecureEnvelopeParams, signingKey: Uint
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `params.plaintext` | `Uint8Array \| string \| Record<string, unknown>` | Data to encrypt |
-| `params.policyClient` | `Address` | Address the data is sealed for: the policy client for secrets and ephemeral data, the identity owner for identity data |
+| `params.policyClient` | `Address` | Address the data is sealed for: the policy client for secrets and ephemeral data, the identity owner for identity data, the provider for confidential data |
 | `params.chainId` | `number` | Chain ID for AAD context binding |
 | `params.recipientPublicKey` | `string` | Gateway's X25519 public key (hex, no 0x prefix) |
 | `signingKey` | `Uint8Array` | Ed25519 private key seed (32 bytes). Caller owns the buffer lifecycle. |
@@ -1739,7 +1739,7 @@ client.getIdentityEncrypted(args: { dataRefId: string }): Promise<GetIdentityEnc
 
 Encrypt confidential data (blacklists, allowlists, sanctions lists, etc.) client-side with HPKE and upload the envelope to the gateway. The gateway stores it and returns a content-hash `data_ref_id`. The provider then calls `ConfidentialDataRegistry.publishData(domain, dataRefId)` onchain.
 
-The provider must be the account that signs the request, and the SDK seals the envelope for it. The gateway does not check the domain on upload, and no Ed25519 signing key is required. `publishData` reverts unless the caller registered with `ConfidentialDataRegistry.registerProvider()`. A policy client can read the data only after a two-step grant: the provider calls `proposeGrant(domain, policyClient)`, then the policy client's owner calls `acceptGrant(provider, domain, policyClient)`.
+The provider must be the caller's own address (with a session key, the wallet that granted the session), and the SDK seals the envelope for it. The gateway does not check the domain on upload, and no Ed25519 signing key is required. `publishData` reverts unless the caller registered with `ConfidentialDataRegistry.registerProvider()`. A policy client can read the data only after a two-step grant: the provider calls `proposeGrant(domain, policyClient)`, then the policy client's owner calls `acceptGrant(provider, domain, policyClient)`.
 
 Operators recognize two domains: `keccak256("newton.confidential.blacklist")` (or `keccak256("blacklist")`) and `keccak256("newton.confidential.allowlist")` (or `keccak256("allowlist")`). They load data in any other domain under a generic namespace, where the blacklist and allowlist builtins do not see it. See [Privacy Flows](/developers/guides/privacy-flows).
 

@@ -61,7 +61,7 @@ Decryption requires partial decryptions from at least t operators, and no single
 
 ### Newton Privacy Envelope (NPE) and AAD Binding
 
-HPKE encryption bound to a policy evaluation context forms Newton's core privacy primitive: the **Newton Privacy Envelope (NPE)**. The NPE ties each ciphertext to one policy client on one chain. Who must authorize the data inside depends on how it reaches an evaluation, as [Authorization](#authorization) describes.
+HPKE encryption bound to one address and chain forms Newton's core privacy primitive: the **Newton Privacy Envelope (NPE)**. The NPE ties each ciphertext to one address on one chain: the policy client for ephemeral data, the identity owner for identity data, and the provider for confidential data. Who must authorize the data inside depends on how it reaches an evaluation, as [Authorization](#authorization) describes.
 
 Encrypted data is transported in a SecureEnvelope structure (the on-the-wire representation of an NPE) that bundles the HPKE ciphertext with the metadata required for decryption and policy binding:
 
@@ -69,7 +69,7 @@ Encrypted data is transported in a SecureEnvelope structure (the on-the-wire rep
 |--------------------|---------------------|------------------------------------|--------------------|----------------------------------------------------------------|
 | `enc`              | hex string          | 32 bytes                           | Hex (64 chars)     | HPKE encapsulated key (X25519 ephemeral public key)            |
 | `ciphertext`       | hex string          | Variable (msg + 16 bytes AEAD tag) | Hex                | HPKE ciphertext including ChaCha20-Poly1305 authentication tag |
-| `policy_client`    | 0x-prefixed address | 20 bytes                           | EIP-55 checksummed | Ethereum address of the policy client contract                 |
+| `policy_client`    | 0x-prefixed address | 20 bytes                           | EIP-55 checksummed | Ethereum address the data is sealed for                        |
 | `chain_id`         | u64                 | 8 bytes                            | Decimal string     | Chain ID for context binding                                   |
 | `recipient_pubkey` | hex string          | 32 bytes                           | Hex (64 chars)     | Recipient public key, unused by decryption and authorization   |
 
@@ -81,7 +81,7 @@ The additional authenticated data (AAD) is computed as:
 AAD = keccak256(abi.encodePacked(policy_client_bytes, chain_id_be_bytes))
 ```
 
-This AAD binding serves a critical security function: it cryptographically ties the ciphertext to a specific policy client on a specific chain. If an attacker attempts to replay a SecureEnvelope against a different policy client or chain, the AAD mismatch causes the ChaCha20-Poly1305 authentication check to fail, and decryption is rejected. The seal operation computes AAD automatically during encryption, and the open operation recomputes it from the stored `policy_client` and `chain_id` fields during decryption.
+This AAD binding serves a critical security function: it cryptographically ties the ciphertext to a specific address on a specific chain. If an attacker attempts to replay a SecureEnvelope against a different address or chain, the AAD mismatch causes the ChaCha20-Poly1305 authentication check to fail, and decryption is rejected. The seal operation computes AAD automatically during encryption, and the open operation recomputes it from the stored `policy_client` and `chain_id` fields during decryption.
 
 ### Authorization
 

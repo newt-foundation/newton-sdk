@@ -98,7 +98,7 @@ Encrypted data is wrapped in a `SecureEnvelope`:
 {
   "enc": "<hex-encoded HPKE encapsulated key>",
   "ciphertext": "<hex-encoded HPKE ciphertext + Poly1305 tag>",
-  "policy_client": "0x<policy client address>",
+  "policy_client": "0x<address the data is sealed for>",
   "chain_id": 11155111,
   "recipient_pubkey": "<hex-encoded X25519 key the envelope was encrypted to>"
 }

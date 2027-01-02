@@ -74,7 +74,7 @@ async function createSecureEnvelope(
 |-------|------|-------------|
 | `enc` | `string` | HPKE encapsulated key (hex, 32 bytes) |
 | `ciphertext` | `string` | Encrypted data + Poly1305 auth tag (hex) |
-| `policy_client` | `string` | Policy client address |
+| `policy_client` | `string` | Address the data is sealed for (the `policyClient` you passed) |
 | `chain_id` | `number` | Chain ID |
 | `recipient_pubkey` | `string` | Recipient's X25519 public key (hex) |
 

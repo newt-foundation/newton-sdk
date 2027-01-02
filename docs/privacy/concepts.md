@@ -53,7 +53,7 @@ This means:
 - Ciphertext encrypted for chain 1 cannot be decrypted on chain 11155111
 - Tampering with the `policy_client` or `chain_id` fields causes decryption to fail
 
-AAD is not encrypted -- it's authenticated. The gateway refuses a task whose ephemeral envelopes name another policy client or chain, and refuses an identity or confidential upload sealed for anyone but its uploader.
+AAD is not encrypted -- it's authenticated. The gateway refuses a task whose ephemeral envelopes name another policy client or chain, and refuses an identity upload not sealed for the identity owner, or a confidential upload not sealed for the provider.
 
 ## Ed25519 Signatures
 
@@ -123,7 +123,7 @@ A SecureEnvelope is the transport format for encrypted data:
 {
   "enc": "3b6a27bc...",           // X25519 encapsulated key (32 bytes hex)
   "ciphertext": "a1b2c3d4...",    // ChaCha20-Poly1305 ciphertext + tag (hex)
-  "policy_client": "0x1234...",   // Policy client address
+  "policy_client": "0x1234...",   // Address the data is sealed for
   "chain_id": 11155111,           // Chain ID
   "recipient_pubkey": "3b6a..."   // Gateway's X25519 public key (32 bytes hex)
 }

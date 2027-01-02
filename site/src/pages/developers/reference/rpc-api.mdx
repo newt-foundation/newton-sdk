@@ -124,7 +124,7 @@ As of v0.2.0, ownership is determined **onchain** via the `INewtonPolicyClient.g
 | `newt_createTask` | Yes, or an approved delegator of the policy client, which must send `intent.from`'s `intent_signature` |
 | `newt_sendTask` | Yes |
 | `newt_simulateTask` | No |
-| `newt_simulatePolicyData` | No (caller provides secrets directly) |
+| `newt_simulatePolicyData` | Only with `secrets`: the caller must own the policy client they are sealed for |
 | `newt_simulatePolicyDataWithClient` | Yes (fetches stored secrets) |
 | `newt_simulatePolicy` | Yes |
 | `newt_storeEncryptedSecrets` | Yes (verifies onchain owner) |
@@ -734,7 +734,7 @@ Only the onchain owner of the PolicyClient contract (as returned by `getOwner()`
 
 Simulates PolicyData WASM execution with caller-provided secrets. Use this endpoint to iterate on WASM plugins before uploading production secrets.
 
-**Authorization:** Any signed request. Ownership is not checked, because you pass the secrets in the request.
+**Authorization:** Any signed request without `secrets`. With `secrets`, the caller must own the policy client they are sealed for.
 
 #### When to Use
 
@@ -1474,7 +1474,7 @@ Upload HPKE-encrypted confidential data (blacklists, allowlists, sanctions lists
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `provider` | `Address` | Yes | Provider address. It must be the address that signs the request, and a registered provider on `ConfidentialDataRegistry` to publish the data |
+| `provider` | `Address` | Yes | Provider address. It must be the caller's address (with a session key, the wallet that granted the session), and a registered provider on `ConfidentialDataRegistry` to publish the data |
 | `domain` | `Hex (bytes32)` | Yes | Domain identifier (e.g., `keccak256("newton.confidential.blacklist")`) |
 | `envelope` | `string` | Yes | Serialized HPKE `SecureEnvelope` JSON. Its `policy_client` must be `provider` and its `chain_id` must match `chain_id` |
 | `chain_id` | `number` | Yes | Chain ID the data is scoped to |
@@ -1507,7 +1507,15 @@ Upload HPKE-encrypted confidential data (blacklists, allowlists, sanctions lists
 
 The SDK's `uploadConfidentialData` function handles HPKE encryption and envelope construction automatically.
 
-An `envelope` that does not parse fails with `{"InvalidRequest":"not a valid SecureEnvelope: <details>"}`. One sealed for another address fails with `{"InvalidRequest":"envelope is sealed for <address>, expected <provider>"}`.
+The gateway refuses these uploads:
+
+| Error | Cause |
+|---|---|
+| `{"AuthorizationFailed":"provider must be the caller's address"}` | `provider` is not the caller |
+| `{"InvalidRequest":"envelope is not valid JSON: <details>"}` | `envelope` is not JSON |
+| `{"InvalidRequest":"not a valid SecureEnvelope: <details>"}` | `policy_client` or `chain_id` is missing or malformed in the envelope |
+| `{"InvalidRequest":"envelope is sealed for chain <id>, the request names chain <id>"}` | The envelope names another chain |
+| `{"InvalidRequest":"envelope is sealed for <address>, expected <provider>"}` | The envelope is sealed for another address |
 
 ---
 

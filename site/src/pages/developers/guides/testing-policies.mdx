@@ -153,7 +153,7 @@ For an oracle that needs secrets, test through the Gateway:
 
 | Method | Secrets source | Ownership |
 |--------|----------------|-----------|
-| `newt_simulatePolicyData` | Provided inline by the caller | None required |
+| `newt_simulatePolicyData` | Provided inline by the caller | PolicyClient owner, when `secrets` are sent |
 | `newt_simulatePolicyDataWithClient` | Read from stored, uploaded secrets | PolicyClient owner |
 
 Every gateway call is signed by your wallet ([Authentication](/developers/overview/authentication)), so call it through the SDK:
