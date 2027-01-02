@@ -94,7 +94,7 @@ import { newtonPublicClientActions } from '@newton-xyz/sdk';
 // ---cut---
 const publicClient = createPublicClient({
   chain: sepolia,        // or baseSepolia, base, mainnet
-  transport: http('https://eth-sepolia.g.alchemy.com/v2/demo'),
+  transport: http('https://ethereum-sepolia-rpc.publicnode.com'),
 }).extend(
   newtonPublicClientActions({
     policyContractAddress: '0x1234567890123456789012345678901234567890', // optional
@@ -135,7 +135,7 @@ import { newtonWalletClientActions } from '@newton-xyz/sdk';
 const walletClient = createWalletClient({
   account: privateKeyToAccount('0x' + '1'.repeat(64) as `0x${string}`),
   chain: sepolia,        // or baseSepolia, base, mainnet
-  transport: http('https://eth-sepolia.g.alchemy.com/v2/demo'),
+  transport: http('https://ethereum-sepolia-rpc.publicnode.com'),
 }).extend(
   newtonWalletClientActions({
     policyContractAddress: '0x1234567890123456789012345678901234567890', // optional

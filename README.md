@@ -33,7 +33,7 @@ import { sepolia } from 'viem/chains';
 
 const newtonPublicClient = createPublicClient({
   chain: sepolia,
-  transport: webSocket('wss://eth-sepolia.g.alchemy.com/v2/YOUR_KEY'),
+  transport: webSocket('wss://ethereum-sepolia-rpc.publicnode.com'),
 }).extend(
   newtonPublicClientActions({
     policyContractAddress: '0xpolicyContractAddress',
@@ -50,7 +50,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 
 const newtonWalletClient = createWalletClient({
   chain: sepolia,
-  transport: webSocket('wss://alchemyWebsocketUrl'),
+  transport: webSocket('wss://ethereum-sepolia-rpc.publicnode.com'),
   account: privateKeyToAccount('0xYOUR_PRIVATE_KEY'),
 }).extend(newtonWalletClientActions()); // signs each gateway call with the account
 
