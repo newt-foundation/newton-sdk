@@ -40,7 +40,7 @@ Keep the deploy key in an encrypted file. Foundry's `cast` creates it, and asks 
 cast wallet import owner --interactive
 ```
 
-Pass `--account owner` to commands that sign, and the CLI asks for the password. In CI, set `PRIVATE_KEY` from your secret store instead. See [Signing key](/developers/reference/command-line-tool#signing-key).
+Pass `--account owner` to commands that sign, and the CLI asks for the password. In CI, `newton-cli` reads `PRIVATE_KEY` from your secret store instead. `forge` and `cast` do not, so give them `--account` and `--password-file` there. See [Signing key](/developers/reference/command-line-tool#signing-key).
 
 Provide the other values through the current process environment or `~/.newton/.env`:
 
