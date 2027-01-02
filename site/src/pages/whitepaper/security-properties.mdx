@@ -39,7 +39,7 @@ Additional actors include credential issuers (trusted for attribute correctness)
 | **Confidentiality**            | Encrypted policy inputs remain secret from any party without the decryption key                | HPKE (IND-CCA2), MPC secret sharing                |
 | **Attestation unforgeability** | No adversary can produce a valid BLS aggregate signature without quorum agreement              | BLS (EUF-CMA on BN254), stake-weighted quorum      |
 | **Authorization integrity**    | Stored privacy data reaches an evaluation only through a link or grant both parties approved   | ECDSA (EUF-CMA on secp256k1), onchain registries   |
-| **Context binding**            | Envelopes cannot be decrypted for another policy client or chain; link signatures work once    | AAD binding (keccak256), EIP-712 nonces            |
+| **Context binding**            | Envelopes cannot be decrypted for another address or chain; link signatures work once    | AAD binding (keccak256), EIP-712 nonces            |
 | **Evaluation correctness**     | Policy evaluations are deterministic and verifiable; incorrect results are provably detectable | ZK challenge proofs, deterministic Rego evaluation |
 | **Accountability**             | Operators who sign incorrect responses face economic penalties                                 | Slashing (10% of stake), challenge window          |
 
@@ -65,11 +65,11 @@ BLS public keys and signatures are validated to be in the correct subgroups of G
 
 ### HPKE AAD Binding
 
-The AAD computation (`keccak256(abi.encodePacked(policy_client, chain_id))`) cryptographically binds each SecureEnvelope to a specific policy client and chain. This prevents:
+The AAD computation (`keccak256(abi.encodePacked(policy_client, chain_id))`) cryptographically binds each SecureEnvelope to a specific address and chain. The address is the policy client for ephemeral data, the identity owner for identity data, and the provider for confidential data. This prevents:
 
-- **Cross-context ciphertext reuse.** An encrypted envelope created for policy client A on chain X cannot be decrypted in the context of policy client B or chain Y, because the AAD mismatch causes the ChaCha20-Poly1305 authentication check to fail.
+- **Cross-context ciphertext reuse.** An envelope sealed for address A on chain X cannot be decrypted for address B or chain Y, because the AAD mismatch causes the ChaCha20-Poly1305 authentication check to fail.
 - **Chain replay attacks.** An envelope encrypted for a testnet chain ID cannot be replayed on mainnet.
-- **Policy client impersonation.** An envelope encrypted for one policy client cannot be used by another, even if both share the same gateway.
+- **Policy client impersonation.** An ephemeral envelope sealed for one policy client cannot be used by another, even if both share the same gateway.
 
 **Security reduction.** The confidentiality of HPKE in Base mode reduces to the IND-CCA2 security of the underlying AEAD (ChaCha20-Poly1305) and the CDH assumption on Curve25519. An adversary who cannot solve CDH on Curve25519 cannot distinguish HPKE ciphertexts from random, even with access to a decryption oracle (excluding the challenge ciphertext). The AAD binding extends this guarantee: any modification to `policy_client` or `chain_id` produces an AAD mismatch that the AEAD authentication check rejects with overwhelming probability.
 

@@ -34,7 +34,7 @@ registerUserData(args: {
 |-----------|------|-------------|
 | `userData` | `KycUserData` | KYC data object from your identity vendor |
 | `appIdentityDomain` | `Hex` | Output of `keccak256("kyc")` |
-| `policyClient` | `Address` | Policy client contract address (used for HPKE encryption AAD binding) |
+| `policyClient` | `Address` | Policy client contract address. The data is sealed for the user's own address, not for this one |
 
 **Example:**
 

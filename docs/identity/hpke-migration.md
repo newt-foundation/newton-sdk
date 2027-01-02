@@ -214,7 +214,7 @@ Deriving Ed25519 keys from the Turnkey secp256k1 wallet via `personal_sign`:
 
 - **Decentralization** — KMS is a centralized AWS dependency; HPKE uses the gateway's own X25519 key
 - **Unification** — same encryption path for identity data and general privacy data
-- **AAD binding** — HPKE binds ciphertext to (policyClient, chainId), preventing cross-context replay
+- **AAD binding**: HPKE binds ciphertext to (identityOwner, chainId), preventing cross-context replay
 - **Phase 3 path** — HPKE keys can be distributed via threshold DKG (Pedersen) across operators
 
 ### Why Two Steps (Upload + Register) Instead of One RPC?
@@ -247,7 +247,7 @@ Must match across all three repos:
 | AEAD | ChaCha20-Poly1305 | `@hpke/chacha20poly1305` / `Chacha20Poly1305` |
 | Mode | Base | No pre-shared key |
 
-AAD binding: `keccak256(abi.encodePacked(policy_client_address, chain_id_be_u64))`
+AAD binding: `keccak256(abi.encodePacked(identity_owner_address, chain_id_be_u64))`. The envelope's `policy_client` field carries the identity owner's address.
 
 Matches:
 - Rust gateway: `crates/core/src/crypto/hpke.rs`

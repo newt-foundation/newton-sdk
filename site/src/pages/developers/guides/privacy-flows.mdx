@@ -47,7 +47,7 @@ sequenceDiagram
 
 ### Integration Steps
 
-1. **Encrypt and upload** identity data to the gateway. The gateway stores the encrypted blob and returns a `data_ref_id` (content hash) plus an EIP-712 co-signature.
+1. **Encrypt and upload** identity data to the gateway. Seal the envelope for the identity owner by passing the owner's address as `policyClient` to `createSecureEnvelope`; the gateway refuses one sealed for any other address. The gateway stores the encrypted blob and returns a `data_ref_id` (content hash) plus an EIP-712 co-signature.
 
 2. **Register onchain** by calling `IdentityRegistry.registerIdentityData(domain, data_ref_id, gatewaySig, deadline)`. The gateway signature prevents impersonation.
 
@@ -150,7 +150,7 @@ async function upload() {
     11155111, // chainId
     { signer: provider },
     {
-      provider: '0x1234567890123456789012345678901234567890' as `0x${string}`,
+      provider: provider.address, // must be the caller
       domain: '0xdcd1e65cf8c4991fe5ed1f5f784041f7f8d1093fa81d48c3bf286ea0c78f49be' as `0x${string}`, // keccak256("newton.confidential.blacklist")
       plaintext: {
         addresses: ['0x1111111111111111111111111111111111111111', '0x2222222222222222222222222222222222222222'],
@@ -273,7 +273,7 @@ async function getKey() {
 }
 ```
 
-Encryption is always client-side. The `SecureEnvelope` binds ciphertext to a specific `policy_client` and `chain_id` via AAD (additional authenticated data), preventing replay across different policy contexts.
+Encryption is always client-side. The `SecureEnvelope` binds ciphertext to its `policy_client` and `chain_id` via AAD (additional authenticated data), so it can't be reused for another address or chain. For identity data `policy_client` is the identity owner, and for confidential data it is the provider.
 
 ---
 

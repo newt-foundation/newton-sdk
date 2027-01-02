@@ -119,7 +119,7 @@ The newton-identity popup encrypts identity data using HPKE (RFC 9180):
 
 1. Fetch the gateway's X25519 public key via `newt_getPrivacyPublicKey`
 2. Encrypt with HPKE (X25519 KEM + HKDF-SHA256 + ChaCha20-Poly1305) via `createSecureEnvelope`
-3. AAD binding to `keccak256(policyClient, chainId)` prevents cross-context replay
+3. Seal it for the identity owner: pass the owner's address as `policyClient`, so the AAD is `keccak256(identityOwner, chainId)`. The gateway refuses an envelope sealed for any other address or chain
 4. EIP-712 signature over the envelope JSON (`EncryptedIdentityData { string data }`)
 5. Call `newt_uploadIdentityEncrypted` → returns `{ data_ref_id, gateway_signature, deadline }`
 6. Store ref on-chain via `registerIdentityData(domain, dataRefId, gatewaySig, deadline)`
