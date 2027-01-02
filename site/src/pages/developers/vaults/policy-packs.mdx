@@ -82,7 +82,7 @@ To run a pack on a chain or environment where it is not published, or to own the
 
 The `@newton-xyz/policy-pack-*` npm packages ship only JavaScript. Take the byte-exact reference directory (`policy.rego`, `params_schema.json`, `secrets_schema.json`, `policy_metadata.json`) from the pack's `<pack>/dist/` directory in [newton-policy-packs](https://github.com/newt-foundation/newton-policy-packs), at the commit matching your installed pack release.
 
-With `newton-cli` 0.7.0 or later, deploy each module's policy. Build the CLI from a newton-prover-avs `unified/main` checkout; the published releases report a 0.5.x version without the policy-set commands.
+With `newton-cli` 0.7.13 or later, deploy each module's policy. Run `newtup` to update, and see [Signing key](/developers/reference/command-line-tool#signing-key) for `--account`.
 
 ```bash
 # 1. Upload the reference Rego, params schema, metadata, and secrets schema

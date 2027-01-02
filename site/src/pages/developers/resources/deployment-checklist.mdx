@@ -53,6 +53,8 @@ Use this checklist to verify your Newton Protocol integration before going to pr
     ```bash
     newton-cli policy deploy -p policies/my-policy --account owner
     ```
+    See [Signing key](/developers/reference/command-line-tool#signing-key) for `--account`.
+
     Each policy has Rego, schema, metadata, code hash, and optional WASM/secrets-schema CIDs. Pure-Rego needs no WASM module. Require a successful receipt, nonempty code, and registration with the TaskManager's factory.
 
 ### PolicyClient configured

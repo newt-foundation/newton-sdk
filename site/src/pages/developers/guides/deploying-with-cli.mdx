@@ -51,7 +51,7 @@ export RPC_URL=https://your-sepolia-rpc.example
 
 Do not commit populated credentials or source a project-local `.env`. Never paste private keys, JWTs, API keys, or credential-bearing RPC URLs into chat with a coding agent. `policy scaffold` writes a `.env.example` listing the variables; copy the values into your shell or `~/.newton/.env`, not into a project `.env`.
 
-`policy deploy` and `secrets upload` send artifacts through the Newton gateway, signed by your signing key (or a `--session` file from `newton-cli session create`). `secrets upload` must be signed by the PolicyClient owner. The gateway is inferred from `CHAIN_ID`; set `GATEWAY_URL` only to override it. See [Authentication](/developers/overview/authentication).
+`policy deploy` and `secrets upload` send artifacts through the Newton gateway, signed by your signing key. `secrets upload` must be signed by the PolicyClient owner, and also accepts a `--session` file from `newton-cli session create`. The gateway is inferred from `CHAIN_ID`; set `GATEWAY_URL` only to override it. See [Authentication](/developers/overview/authentication).
 
 ## Step 1: Build the policy
 
@@ -153,6 +153,7 @@ forge build
 forge test
 forge script script/DeployPolicyClient.s.sol:DeployPolicyClient \
   --rpc-url "$RPC_URL" \
+  --account owner \
   --broadcast
 ```
 
