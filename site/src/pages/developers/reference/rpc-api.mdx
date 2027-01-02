@@ -88,12 +88,12 @@ The EIP-712 domain is `{ name: "Newton Gateway", version: "1", chainId }`, where
 
 The gateway refuses a request whose `timestamp` (unix milliseconds) is more than 120 seconds old or 30 seconds ahead, whose `bodyHash` or `method` do not match the body, or whose session grant has expired or runs longer than 7 days. Every refusal is an `AuthenticationFailed` error whose `reason` is a stable code: `missing_header`, `malformed_header`, `header_too_large`, `malformed_signature`, `stale_timestamp`, `future_timestamp`, `body_hash_mismatch`, `method_mismatch`, `session_hash_mismatch`, `session_expired`, `session_too_long`, `session_key_mismatch`, `grant_signature_invalid`, `signature_invalid` (HTTP 401), `verifier_unavailable` (503, retry) or `client_rate_exceeded` (429). For example, `{"AuthenticationFailed":{"reason":"missing_header","message":"missing X-Newton-Auth header"}}`. The SDK puts that object in `GatewayError.data`, so branch on `data.reason`.
 
-Any signed request may call a method that checks no ownership. `@newton-xyz/sdk` 1.5 and later, and `newton-cli`, sign every request.
+Any signed request may call a method that checks no ownership. `@newton-xyz/sdk` 1.5 and later, and `newton-cli`, sign every request. For `--account` below, see [Signing key](/developers/reference/command-line-tool#signing-key).
 
 ### Example
 
 ```bash
-newton-cli session create --private-key "$PRIVATE_KEY" --out session.json
+newton-cli session create --account owner --out session.json
 ```
 
 ```bash

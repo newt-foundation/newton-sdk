@@ -44,10 +44,10 @@ A grant lasts at most 7 days. If the signer cannot sign (no account, or the user
 
 ## CLI
 
-`newton-cli` signs with `--private-key` (or `PRIVATE_KEY`). To keep that key offline after one use, mint a session file and pass it instead:
+`newton-cli` signs with an encrypted key named by `--account` (or `PRIVATE_KEY` in CI). See [Signing key](/developers/reference/command-line-tool#signing-key). To keep that key offline after one use, mint a session file and pass it instead:
 
 ```bash
-newton-cli session create --private-key "$PRIVATE_KEY" --hours 24 --out session.json
+newton-cli session create --account owner --hours 24 --out session.json
 newton-cli secrets upload --session session.json ...
 ```
 

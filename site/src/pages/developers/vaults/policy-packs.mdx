@@ -82,20 +82,21 @@ To run a pack on a chain or environment where it is not published, or to own the
 
 The `@newton-xyz/policy-pack-*` npm packages ship only JavaScript. Take the byte-exact reference directory (`policy.rego`, `params_schema.json`, `secrets_schema.json`, `policy_metadata.json`) from the pack's `<pack>/dist/` directory in [newton-policy-packs](https://github.com/newt-foundation/newton-policy-packs), at the commit matching your installed pack release.
 
-With `newton-cli` 0.7.0 or later, deploy each module's policy. Build the CLI from a newton-prover-avs `unified/main` checkout; the published releases report a 0.5.x version without the policy-set commands.
+With `newton-cli` 0.7.13 or later, deploy each module's policy. Run `newtup` to update, and see [Signing key](/developers/reference/command-line-tool#signing-key) for `--account`.
 
 ```bash
 # 1. Upload the reference Rego, params schema, metadata, and secrets schema
 #    to this environment's gateway object store.
 newton-cli policy-files upload-cids -d policies/vaultsfyi --entrypoint vault_risk_rating.allow \
   --secrets-schema-file policies/vaultsfyi/secrets_schema.json \
-  --gateway-url "$GATEWAY_URL" --private-key "$PRIVATE_KEY" -o policies/vaultsfyi/policy_cids.json
+  --gateway-url "$GATEWAY_URL" --account owner -o policies/vaultsfyi/policy_cids.json
 
 # 2. Set "wasmCid" in policy_cids.json to the pack's deployments[chainId][env].wasmCid.
 
 # 3. Deploy the NewtonPolicy.
 newton-cli policy deploy --policy-cids policies/vaultsfyi/policy_cids.json \
-  --policy-file policies/vaultsfyi/policy.rego --skip-cids
+  --policy-file policies/vaultsfyi/policy.rego --skip-cids \
+  --account owner
 ```
 
 Each gateway has its own object store, so upload per environment. The pack's WASM must already be in that environment's store. A pure-Rego `_policy` gate is deployed the same way without step 2 and without a secrets schema; its `wasmCid` stays `""`.

@@ -347,17 +347,21 @@ import {NewtonPolicyWallet} from "../src/NewtonPolicyWallet.sol";
 
 contract DeployScript is Script {
     function run() external {
-        uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
-        address owner = vm.addr(deployerPrivateKey);
+        vm.startBroadcast();
 
-        vm.startBroadcast(deployerPrivateKey);
-
-        NewtonPolicyWallet wallet = new NewtonPolicyWallet(owner);
+        // The account that signs the deployment becomes the owner.
+        NewtonPolicyWallet wallet = new NewtonPolicyWallet(msg.sender);
 
         console.log("Deployed at:", address(wallet));
         vm.stopBroadcast();
     }
 }
+```
+
+Run it with your encrypted key (see [Signing key](/developers/reference/command-line-tool#signing-key)):
+
+```bash
+forge script script/Deploy.s.sol:DeployScript --rpc-url "$RPC" --account owner --broadcast
 ```
 
 :::warning
@@ -437,7 +441,7 @@ policyClientRegistry.setClientOwner(address(myPolicyClient), newOwnerAddress);
 
 ### CLI Management
 
-All registry operations are available via `newton-cli policy-client`:
+All registry operations are available via `newton-cli policy-client`. Commands that change a record sign with `--account` (see [Signing key](/developers/reference/command-line-tool#signing-key)):
 
 ```bash
 # Register a client (opens the dashboard; run newton-cli login first)
@@ -454,11 +458,11 @@ newton-cli policy-client list \
 
 # Deactivate / activate / transfer ownership
 newton-cli policy-client deactivate \
-  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --private-key $KEY --rpc-url $RPC
+  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --account owner --rpc-url $RPC
 newton-cli policy-client activate \
-  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --private-key $KEY --rpc-url $RPC
+  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --account owner --rpc-url $RPC
 newton-cli policy-client transfer-ownership \
-  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --new-owner 0x... --private-key $KEY --rpc-url $RPC
+  --registry 0x0dbd6e44a1814f5efe4f67a00b7f28642e3064dd --client 0x... --new-owner 0x... --account owner --rpc-url $RPC
 ```
 
 ### IdentityRegistry Integration

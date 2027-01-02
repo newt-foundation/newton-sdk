@@ -34,17 +34,24 @@ Dashboard login is not required to scaffold, build, or simulate locally.
 
 ## Credential handling
 
-Provide deploy credentials through the current process environment or `~/.newton/.env`:
+Keep the deploy key in an encrypted file. Foundry's `cast` creates it, and asks for the key and a password:
+
+```bash
+cast wallet import owner --interactive
+```
+
+Pass `--account owner` to commands that sign, and the CLI asks for the password. In CI, `newton-cli` reads `PRIVATE_KEY` from your secret store instead. `forge` and `cast` do not, so give them `--account` and `--password-file` there. See [Signing key](/developers/reference/command-line-tool#signing-key).
+
+Provide the other values through the current process environment or `~/.newton/.env`:
 
 ```bash
 export CHAIN_ID=11155111
 export RPC_URL=https://your-sepolia-rpc.example
-export PRIVATE_KEY=0xYourDeploymentKey
 ```
 
 Do not commit populated credentials or source a project-local `.env`. Never paste private keys, JWTs, API keys, or credential-bearing RPC URLs into chat with a coding agent. `policy scaffold` writes a `.env.example` listing the variables; copy the values into your shell or `~/.newton/.env`, not into a project `.env`.
 
-`policy deploy` and `secrets upload` send artifacts through the Newton gateway, signed by `PRIVATE_KEY` (or a `--session` file from `newton-cli session create`). `secrets upload` must be signed by the PolicyClient owner. The gateway is inferred from `CHAIN_ID`; set `GATEWAY_URL` only to override it. See [Authentication](/developers/overview/authentication).
+`policy deploy` and `secrets upload` send artifacts through the Newton gateway, signed by your signing key. `secrets upload` must be signed by the PolicyClient owner, and also accepts a `--session` file from `newton-cli session create`. The gateway is inferred from `CHAIN_ID`; set `GATEWAY_URL` only to override it. See [Authentication](/developers/overview/authentication).
 
 ## Step 1: Build the policy
 
@@ -111,7 +118,7 @@ policies/transfer-limit/
 Deploy each independent policy and record its artifact CIDs, code hash, address, receipt, and deployed bytecode.
 
 ```bash
-newton-cli policy deploy -p policies/transfer-limit
+newton-cli policy deploy -p policies/transfer-limit --account owner
 ```
 
 The command uploads the files in `dist/` through the Newton gateway, writes their CIDs and the policy code hash to `dist/policy_cids.json`, then calls the policy factory and prints the new policy address. To retry the onchain step without uploading again, add `--skip-cids` to reuse the existing `policy_cids.json`. A `secrets_schema.json` in the policy directory (or in `dist/`) is uploaded and recorded automatically; pass `--secrets-schema-file` to use a different path.
@@ -146,6 +153,7 @@ forge build
 forge test
 forge script script/DeployPolicyClient.s.sol:DeployPolicyClient \
   --rpc-url "$RPC_URL" \
+  --account owner \
   --broadcast
 ```
 
@@ -177,11 +185,12 @@ While the local deployer owns the client, replace its complete policy set with o
 ```bash
 newton-cli policy-client set-policies \
   --client "$POLICY_CLIENT" \
-  --policies policies.json
+  --policies policies.json \
+  --account owner
 newton-cli policy-client show --client "$POLICY_CLIENT"
 ```
 
-`set-policies` signs with `PRIVATE_KEY`, which must be the client owner. It accepts 1 to 8 policies and prints the transaction hash and the new policy-set ID. `show` reads `getPolicySetSnapshot()` and prints the ID, revision, and ordered specs. Add `--format json` for a machine-readable record.
+`set-policies` must be signed by the client owner. It accepts 1 to 8 policies and prints the transaction hash and the new policy-set ID. `show` reads `getPolicySetSnapshot()` and prints the ID, revision, and ordered specs. Add `--format json` for a machine-readable record.
 
 The expiry of 25 blocks is illustrative. Choose an application-appropriate window. Record the returned ID, revision, and ordered specs together. Every replacement, including an identical one, advances the revision and invalidates old attestations.
 
@@ -193,7 +202,7 @@ Gateway secrets and client-scoped live evaluation authorize against `PolicyClien
 cast send 0xPOLICY_CLIENT \
   "setPolicyClientOwner(address)" 0xDASHBOARD_LOGIN_WALLET \
   --rpc-url "$RPC_URL" \
-  --private-key "$PRIVATE_KEY"
+  --account owner
 ```
 
 Verify `getOwner()` onchain. `PolicyClientRegistry.setClientOwner` changes the registry record; it is not a substitute for `setPolicyClientOwner` on the contract.
@@ -225,10 +234,11 @@ newton-cli --chain-id "$CHAIN_ID" secrets get-schema \
 newton-cli --chain-id "$CHAIN_ID" secrets upload \
   --secrets-file /secure/path/transfer-limit-secrets.json \
   --policy-client 0xPOLICY_CLIENT \
-  --policy-address 0xPOLICY
+  --policy-address 0xPOLICY \
+  --account owner
 ```
 
-`secrets upload` encrypts the file locally with the gateway's HPKE public key and stores it through [`newt_storeEncryptedSecrets`](/developers/reference/rpc-api#newt_storeencryptedsecrets). It must be signed by the PolicyClient owner, with `PRIVATE_KEY` or a `--session` file; no API key is involved. Upload once per policy that needs secrets.
+`secrets upload` encrypts the file locally with the gateway's HPKE public key and stores it through [`newt_storeEncryptedSecrets`](/developers/reference/rpc-api#newt_storeencryptedsecrets). It must be signed by the PolicyClient owner, with `--account` or a `--session` file; no API key is involved. Upload once per policy that needs secrets.
 
 Pure-Rego policies skip this step. Keep secrets outside tracked source and never print them while diagnosing uploads.
 

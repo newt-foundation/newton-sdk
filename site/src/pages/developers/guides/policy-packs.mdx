@@ -116,7 +116,7 @@ This tutorial focuses on the pack-specific steps. For signing in and the full pr
 
 ### Using the CLI
 
-`newton-cli` uses a pack by its published policy address. You never build or deploy the pack yourself; you add it to your PolicyClient's policy set. You need a deployed PolicyClient that you own, the CLI installed (`curl -L cli.newton.xyz | sh && newtup`), and `RPC_URL` and `PRIVATE_KEY` set, where `PRIVATE_KEY` is the client owner's key. `policy-client set-policies` also loads the CLI config, so set `eth_rpc_url`, `gateway_url` and `signer` in `~/.newton/newton-cli.toml` or as `NEWTON_CLI__` variables first. See [Deploying with CLI](/developers/guides/deploying-with-cli) for the full setup.
+`newton-cli` uses a pack by its published policy address. You never build or deploy the pack yourself; you add it to your PolicyClient's policy set. You need a deployed PolicyClient that you own, the CLI installed (`curl -L cli.newton.xyz | sh && newtup`), `RPC_URL` set, and the client owner's key as an encrypted [signing key](/developers/reference/command-line-tool#signing-key). `policy-client set-policies` also loads the CLI config, so set `eth_rpc_url` and `gateway_url` in `~/.newton/newton-cli.toml` or as `NEWTON_CLI__` variables first. See [Deploying with CLI](/developers/guides/deploying-with-cli) for the full setup.
 
 ::::steps
 ### Find the pack's policy address
@@ -148,7 +148,7 @@ This tutorial focuses on the pack-specific steps. For signing in and the full pr
     newton-cli policy-client set-policies \
       --client 0xYourPolicyClient \
       --policies policies.json \
-      --private-key $PRIVATE_KEY \
+      --account owner \
       --rpc-url $RPC_URL
 
     newton-cli policy-client show --client 0xYourPolicyClient --rpc-url $RPC_URL
@@ -171,7 +171,8 @@ This tutorial focuses on the pack-specific steps. For signing in and the full pr
     newton-cli --chain-id 11155111 secrets upload \
       --secrets-file secrets.json \
       --policy-client 0xYourPolicyClient \
-      --policy-address 0xPackPolicy
+      --policy-address 0xPackPolicy \
+      --account owner
     ```
 
     Secrets are scoped per chain, PolicyClient, and policy address, so a pack published at a new address needs its secrets uploaded again. Packs that need no credentials skip this step. See [Encrypting Secrets](/developers/advanced/encrypting-secrets) for the wire protocol.
