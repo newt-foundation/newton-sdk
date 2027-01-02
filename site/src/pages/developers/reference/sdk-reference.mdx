@@ -515,7 +515,7 @@ simulatePolicy(args: SimulatePolicyParams): Promise<SimulatePolicyResult>
 
 ### simulatePolicyData
 
-Simulates one Policy's WASM. When you pass `secrets`, you must own the policy client they are sealed for. Pass `secrets` as the `envelope` that [`createSecureEnvelope`](#createsecureenvelope) returns, or as its JSON string; the SDK sends it as a SecureEnvelope JSON object. A string that is not JSON makes the call throw an `SDKError` with code `INVALID_ARGUMENT`. SDK 1.3.1 and earlier type `secrets` as a string and send it unchanged, and the gateway answers a string with `success: false` and `secrets is not a valid SecureEnvelope: <details>`.
+Simulates one Policy's WASM. When you pass `secrets`, you must own the policy client they are sealed for. Pass `secrets` as the `envelope` that [`createSecureEnvelope`](#createsecureenvelope) returns, or as its JSON string; the SDK sends it as a SecureEnvelope JSON object. A string that is not JSON makes the call throw an `SDKError` with code `INVALID_ARGUMENT`. SDK 1.3.1 and earlier type `secrets` as a string and send it unchanged, and the gateway refuses a string with `{"InvalidRequest":"not a valid SecureEnvelope: <details>"}`.
 
 ```ts
 const result = await walletClient.simulatePolicyData({

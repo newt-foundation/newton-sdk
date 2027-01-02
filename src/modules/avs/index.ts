@@ -466,7 +466,7 @@ function parseSecureEnvelope(secrets: string): SecureEnvelope {
 }
 
 /**
- * Simulates PolicyData WASM execution with caller-provided secrets (newt_simulatePolicyData). No ownership verification.
+ * Simulates PolicyData WASM execution with caller-provided secrets (newt_simulatePolicyData). With secrets, the caller must own the policy client they are sealed for.
  */
 async function simulatePolicyData(
   walletClient: WalletClient,
