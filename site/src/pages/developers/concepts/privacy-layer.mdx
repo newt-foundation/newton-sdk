@@ -108,11 +108,11 @@ Encrypted data is wrapped in a `SecureEnvelope`:
 |-------|-------------|
 | `enc` | 32-byte X25519 ephemeral public key for HPKE decapsulation (hex) |
 | `ciphertext` | HPKE ciphertext including the ChaCha20-Poly1305 authentication tag (hex) |
-| `policy_client` | 0x-prefixed EVM address of the target PolicyClient |
+| `policy_client` | 0x-prefixed EVM address the data is sealed for: the PolicyClient for secrets and ephemeral data, the identity owner for identity data, the provider for confidential data |
 | `chain_id` | Chain ID for context binding |
 | `recipient_pubkey` | The X25519 public key the envelope was encrypted to (hex). The gateway defines this field as the recipient's Ed25519 key, but no gateway path reads it |
 
-**AAD construction:** The additional authenticated data is `keccak256(abi.encodePacked(policy_client_bytes, chain_id_be_bytes))`. This binds the ciphertext to a specific PolicyClient and chain, so tampering with either field causes decryption to fail.
+**AAD construction:** The additional authenticated data is `keccak256(abi.encodePacked(policy_client_bytes, chain_id_be_bytes))`. This binds the ciphertext to that address and chain, so tampering with either field causes decryption to fail.
 
 ## Threshold Decryption
 

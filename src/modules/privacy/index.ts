@@ -390,12 +390,12 @@ export async function uploadConfidentialData(
     recipientPublicKey = keyResponse.public_key
   }
 
-  // Ephemeral Ed25519 key for envelope signing (not used for auth). The gateway does not check the provider;
-  // ConfidentialDataRegistry.publishData does, onchain.
+  // Ephemeral Ed25519 key for envelope signing (not used for auth). The gateway requires the provider to be the
+  // caller; whether it is registered is checked onchain, by ConfidentialDataRegistry.publishData.
   const ephemeralKey = new Uint8Array(32)
   crypto.getRandomValues(ephemeralKey)
 
-  // Use provider address as policyClient for AAD binding
+  // The gateway requires the envelope to be sealed for the provider
   const { envelope } = await createSecureEnvelope(
     {
       plaintext: params.plaintext,

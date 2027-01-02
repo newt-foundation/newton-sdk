@@ -52,7 +52,7 @@ async function createSecureEnvelope(
 | Field | Type | Description |
 |-------|------|-------------|
 | `plaintext` | `Uint8Array \| string \| Record<string, unknown>` | Data to encrypt. Objects are JSON-stringified. |
-| `policyClient` | `Address` | Policy client address (used in AAD computation) |
+| `policyClient` | `Address` | Address the data is sealed for (used in AAD computation): the policy client for secrets and ephemeral data, the identity owner for identity data, the provider for confidential data |
 | `chainId` | `number` | Chain ID (used in AAD computation) |
 | `recipientPublicKey` | `string` | Gateway's X25519 public key (hex, 32 bytes, no `0x` prefix) |
 

@@ -169,7 +169,7 @@ field    := newton.identity.get("field_name")
 4. User clicks "Submit"
 5. Popup encrypts JSON-serialized KYC data with HPKE via createSecureEnvelope
    - Fetches gateway X25519 public key via newt_getPrivacyPublicKey
-   - AAD binding: keccak256(policyClient, chainId)
+   - Sealed for the identity owner: AAD = keccak256(identityOwner, chainId)
 6. Popup signs envelope JSON with EIP-712 (EncryptedIdentityData type)
    - Turnkey signs the EIP-712 digest via signRawPayload()
 7. Popup calls newt_uploadIdentityEncrypted RPC to Newton Gateway

@@ -21,7 +21,7 @@ export interface SecureEnvelope {
 export interface CreateSecureEnvelopeParams {
   /** Plaintext data to encrypt (will be JSON-stringified if not a Uint8Array) */
   plaintext: Uint8Array | string | Record<string, unknown>
-  /** Policy client address this data is scoped to */
+  /** Address the data is sealed for: the policy client, or the identity owner for identity data */
   policyClient: Address
   /** Chain ID for AAD context binding */
   chainId: number
